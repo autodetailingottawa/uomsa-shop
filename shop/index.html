@@ -1,0 +1,69 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#1d3a2a">
+  <title>UOMSA Shop · Light upon light</title>
+  <meta name="description" content="Official UOMSA merch: hoodies, quarter-zips and tote bags. Pick up on campus at the University of Ottawa.">
+  <meta property="og:title" content="UOMSA Shop · Light upon light">
+  <meta property="og:description" content="Hoodies, quarter-zips and totes from the University of Ottawa MSA.">
+  <meta property="og:image" content="https://www.uomsa.ca/shop/img/hero-people.webp">
+  <link rel="preload" as="font" type="font/woff2" href="/shop/fonts/roboto-latin-400-normal.woff2" crossorigin>
+  <link rel="preload" as="font" type="font/woff2" href="/shop/fonts/pinyon-script-latin-400-normal.woff2" crossorigin>
+  <link rel="stylesheet" href="/shop/styles.css">
+  <link rel="preload" as="image" href="/shop/img/hero-people-800.webp" imagesrcset="/shop/img/hero-people-800.webp 800w, /shop/img/hero-people-1400.webp 1400w, /shop/img/hero-people.webp 2400w" imagesizes="100vw" fetchpriority="high">
+  <link rel="icon" href="/shop/favicon.svg" type="image/svg+xml">
+</head>
+<body>
+  <div class="announce" data-i18n="announce"></div>
+
+  <header class="site-header">
+    <div class="wrap header-inner">
+      <a class="brand" href="#/" aria-label="UOMSA Shop">
+        <img class="brand-logo" src="/shop/img/logo-green.png" alt="UOMSA" width="427" height="132">
+        <span class="brand-sub" data-i18n="shop"></span>
+      </a>
+      <nav class="header-nav">
+        <button class="nav-link lang-toggle" type="button" id="langToggle"></button>
+      </nav>
+    </div>
+  </header>
+
+  <main id="view" tabindex="-1"></main>
+
+  <footer class="site-footer">
+    <div class="wrap footer-inner">
+      <div class="footer-id">
+        <img class="footer-logo" src="/shop/img/logo-cream.png" alt="UOMSA" width="427" height="132" loading="lazy">
+        <p class="muted" data-i18n="footerLine"></p>
+      </div>
+      <div class="footer-social">
+        <p class="footer-label" id="socialsLabel"></p>
+        <div class="socials" id="socials"></div>
+      </div>
+    </div>
+    <div class="wrap footer-links">
+      <a href="https://www.uomsa.ca">uomsa.ca</a>
+      <a href="mailto:info@uomsa.ca">info@uomsa.ca</a>
+    </div>
+    <div class="wrap footer-base muted">
+      <span>© <span id="year"></span> University of Ottawa Muslim Students' Association</span>
+      <span data-i18n="securePay"></span>
+    </div>
+  </footer>
+
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+  <div class="lightbox" id="lightbox" hidden role="dialog" aria-modal="true">
+    <button type="button" class="lb-close" aria-label="Close">×</button>
+    <button type="button" class="lb-prev" aria-label="Previous">‹</button>
+    <img id="lbImg" alt="">
+    <button type="button" class="lb-next" aria-label="Next">›</button>
+    <p class="lb-count" id="lbCount"></p>
+  </div>
+
+  <script src="/shop/products.js"></script>
+  <script src="/shop/app.js"></script>
+</body>
+</html>

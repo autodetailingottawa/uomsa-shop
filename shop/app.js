@@ -1,0 +1,711 @@
+(() => {
+  "use strict";
+
+  /* ---------------- i18n ---------------- */
+  const T = {
+    en: {
+      announce: "Tote bag now $14.99. Pick up your order on campus.",
+      shop: "Shop", navShop: "All merch", navBack: "uomsa.ca", bag: "Cart",
+      heroTitle: "Light upon light",
+      heroText: "The UOMSA collection. Hoodies, quarter-zips and totes in green, sand and black, made for campus.",
+      heroCta: "Shop the collection",
+      all: "All", hoodies: "Hoodies", quarterzips: "Quarter-zips", totes: "Totes",
+      colours: "colours",
+      editorialTitle: "On campus since 1977.",
+      editorialText: "Every piece carries the crest of the University of Ottawa MSA. Wear it to class, to Jumu’ah, to the library at 2 a.m.",
+      info1t: "Pick up on campus", info1: "Book your pickup time right after you pay.",
+      info2t: "Pay in seconds", info2: "Apple Pay, Google Pay or card, through Square.",
+      info3t: "Supports the MSA", info3: "Every purchase funds initiatives for students.",
+      colour: "Colour", size: "Size", chooseSize: "Choose a size",
+      addToBag: "Add to cart", buyNow: "Buy now", buyOn: "Buy now", sizeOnSquare: "You choose your size on the secure Square page.", stockBySize: "Stock by size", yourItem: "Your item", receiptNote: "Your size and receipt are in the Square confirmation email.", added: "Added to your cart",
+      details: "Details", sizing: "Sizing", pickup: "Pickup & exchanges",
+      sizingText: "Unisex sizing. Between two sizes? Take the larger one for a relaxed fit, or ask us at the MSA table before ordering.",
+      pickupText: "Orders are picked up on campus. Right after paying, you get a link to book your pickup time. Wrong size? Exchanges are possible at pickup, as long as stock allows.",
+      completeLook: "Complete the look",
+      yourBag: "Your cart", close: "Close", emptyBag: "Your cart is empty.", keepShopping: "Browse the merch",
+      subtotal: "Subtotal", checkout: "Checkout", taxNote: "No taxes. Pickup on campus.",
+      remove: "Remove", redirecting: "Opening secure checkout…",
+      checkoutError: "Checkout isn’t available right now. Please try again in a moment.",
+      securePay: "Secure payment by Square",
+      footerLine: "University of Ottawa Muslim Students' Association",
+      contact: "Contact",
+      thanksTitle: "Jazakum Allahu khayran.",
+      thanksText: "Your order is confirmed and your receipt is on its way. Last step: pick a time to collect your merch on campus.",
+      backToShop: "Back to the shop",
+      notFound: "This item doesn’t exist.",
+      was: "was", qty: "Quantity",
+      seenTitle: "Seen on campus", seenMore: "See more photos", seenLess: "Show fewer photos", seenOn: "Worn on campus", photoOf: "Photo {i} of {n}", video: "Video",
+      seenText: "Real photos from our shoot. No filters, no models, just the brothers wearing the merch.",
+      orderTitle: "Order confirmed",
+      orderIntro: "Jazakum Allahu khayran for supporting the MSA. Your Square receipt is on its way by email.",
+      orderNo: "Order", orderItems: "Your items", total: "Total",
+      nextTitle: "What happens next",
+      next1: "Book your pickup time. It takes 30 seconds.",
+      next2: "Come to UCU, Terminus at your time. Give the name on your order.",
+      next3: "Wrong size? We can exchange it at pickup if we still have it.",
+      reservedTitle: "Your size is reserved",
+      reservedIntro: "Nothing to pay now. We’ll text {phone} as soon as your order arrives.",
+      reservedFor: "Name", reservedPhone: "Phone",
+      reservedNext: "Want something that’s already in stock? You can still buy it today.",
+      previewNote: "Preview mode: on the live site this step goes through {what} first.",
+      previewSquare: "Square checkout", previewSheet: "our request sheet",
+      keepShoppingBtn: "Keep shopping", close2: "Close", prev: "Previous photo", next: "Next photo",
+      soldOut: "Sold out", onlyLeft: "Only {n} left", left: "{n} left", maxReached: "That’s all we have in stock",
+      outOfStock: "Sorry, someone just bought the last one in that size. Your cart was updated.",
+      schedulePickup: "Schedule your pickup", follow: "Follow the MSA",
+      reqTitle: "Can’t find your size?",
+      reqText: "Tell us what you want. We group requests into our next order and text you as soon as it arrives. Nothing to pay now.",
+      reqLink: "Size not available? Reserve it", reqCta: "Reserve a size", reqAdd: "+ Add another item", reqRemove: "Remove",
+      reqItem: "Item", reqSize: "Size", reqQty: "Qty", reqName: "Name", reqPhone: "Phone number", reqPhoneHint: "10 digits, so we can text you when it arrives.",
+      reqSubmit: "Reserve my size", reqSending: "Sending…",
+      reqDone: "You’re on the list. We’ll text you at {phone} when your order arrives.",
+      reqError: "That didn’t go through. Check your name and phone number and try again.", reqPhoneError: "Enter a 10-digit phone number, like 613 555 0123.",
+    },
+    fr: {
+      announce: "Le tote bag est maintenant à 14,99 $. Ramassage sur le campus.",
+      shop: "Boutique", navShop: "Toute la merch", navBack: "uomsa.ca", bag: "Panier",
+      heroTitle: "Lumière sur lumière",
+      heroText: "La collection UOMSA. Hoodies, quarter-zips et tote bags en vert, sable et noir, pensés pour le campus.",
+      heroCta: "Voir la collection",
+      all: "Tout", hoodies: "Hoodies", quarterzips: "Quarter-zips", totes: "Tote bags",
+      colours: "couleurs",
+      editorialTitle: "Sur le campus depuis 1977.",
+      editorialText: "Chaque pièce porte le blason de la MSA de l’Université d’Ottawa. En cours, à la Jumu’ah, à la bibliothèque à 2 h du matin.",
+      info1t: "Ramassage sur le campus", info1: "Choisis ton heure de ramassage juste après ta commande.",
+      info2t: "Paiement en quelques secondes", info2: "Apple Pay, Google Pay ou carte, via Square.",
+      info3t: "Soutient la MSA", info3: "Chaque achat finance des initiatives pour les étudiants.",
+      colour: "Couleur", size: "Taille", chooseSize: "Choisis une taille",
+      addToBag: "Ajouter au panier", buyNow: "Acheter maintenant", buyOn: "Acheter", sizeOnSquare: "Tu choisis ta taille sur la page sécurisée de Square.", stockBySize: "Stock par taille", yourItem: "Ton article", receiptNote: "Ta taille et ton reçu sont dans le courriel de confirmation de Square.", added: "Ajouté au panier",
+      details: "Détails", sizing: "Tailles", pickup: "Ramassage et échanges",
+      sizingText: "Tailles unisexes. Entre deux tailles ? Prends la plus grande pour un look plus ample, ou demande-nous à la table de la MSA avant de commander.",
+      pickupText: "Les commandes se ramassent sur le campus. Juste après le paiement, tu reçois un lien pour réserver ton heure de ramassage. Mauvaise taille ? Échange possible au ramassage, selon le stock.",
+      completeLook: "Complète le look",
+      yourBag: "Ton panier", close: "Fermer", emptyBag: "Ton panier est vide.", keepShopping: "Voir la merch",
+      subtotal: "Sous-total", checkout: "Payer", taxNote: "Aucune taxe. Ramassage sur le campus.",
+      remove: "Retirer", redirecting: "Ouverture du paiement sécurisé…",
+      checkoutError: "Le paiement n’est pas disponible pour le moment. Réessaie dans un instant.",
+      securePay: "Paiement sécurisé par Square",
+      footerLine: "Association des étudiants musulmans de l’Université d’Ottawa",
+      contact: "Contact",
+      thanksTitle: "Jazakum Allahu khayran.",
+      thanksText: "Ta commande est confirmée et ton reçu est en route. Dernière étape : choisis quand venir chercher ta merch sur le campus.",
+      backToShop: "Retour à la boutique",
+      notFound: "Cet article n’existe pas.",
+      was: "avant", qty: "Quantité",
+      seenTitle: "Vu sur le campus", seenMore: "Voir plus de photos", seenLess: "Voir moins de photos", seenOn: "Porté sur le campus", photoOf: "Photo {i} sur {n}", video: "Vidéo",
+      seenText: "De vraies photos de notre shooting. Pas de filtres, pas de mannequins, juste les frères qui portent la merch.",
+      orderTitle: "Commande confirmée",
+      orderIntro: "Jazakum Allahu khayran de soutenir la MSA. Ton reçu Square arrive par courriel.",
+      orderNo: "Commande", orderItems: "Tes articles", total: "Total",
+      nextTitle: "La suite",
+      next1: "Réserve ton heure de ramassage. Ça prend 30 secondes.",
+      next2: "Viens au UCU, Terminus à ton heure. Donne le nom de ta commande.",
+      next3: "Mauvaise taille ? On peut l’échanger au ramassage s’il en reste.",
+      reservedTitle: "Ta taille est réservée",
+      reservedIntro: "Rien à payer maintenant. On t’écrira au {phone} dès que ta commande arrive.",
+      reservedFor: "Nom", reservedPhone: "Téléphone",
+      reservedNext: "Tu veux quelque chose qui est déjà en stock ? Tu peux l’acheter aujourd’hui.",
+      previewNote: "Mode aperçu : sur le vrai site, cette étape passe d’abord par {what}.",
+      previewSquare: "le paiement Square", previewSheet: "notre feuille de demandes",
+      keepShoppingBtn: "Continuer mes achats", close2: "Fermer", prev: "Photo précédente", next: "Photo suivante",
+      soldOut: "Épuisé", onlyLeft: "Plus que {n}", left: "{n} restant", maxReached: "C’est tout ce qu’il nous reste en stock",
+      outOfStock: "Désolé, quelqu’un vient d’acheter le dernier dans cette taille. Ton panier a été mis à jour.",
+      schedulePickup: "Planifier mon ramassage", follow: "Suis la MSA",
+      reqTitle: "Ta taille n’est pas là ?",
+      reqText: "Dis-nous ce que tu veux. On regroupe les demandes pour notre prochaine commande et on t’envoie un texto dès qu’elle arrive. Rien à payer maintenant.",
+      reqLink: "Taille pas disponible ? Réserve-la", reqCta: "Réserver une taille", reqAdd: "+ Ajouter un autre article", reqRemove: "Retirer",
+      reqItem: "Article", reqSize: "Taille", reqQty: "Qté", reqName: "Nom", reqPhone: "Numéro de téléphone", reqPhoneHint: "10 chiffres, pour qu’on puisse t’écrire quand ça arrive.",
+      reqSubmit: "Réserver ma taille", reqSending: "Envoi…",
+      reqDone: "C’est noté. On t’enverra un texto au {phone} dès que ta commande arrive.",
+      reqError: "Ça n’a pas marché. Vérifie ton nom et ton numéro et réessaie.", reqPhoneError: "Entre un numéro à 10 chiffres, comme 613 555 0123.",
+    },
+  };
+
+  /* ---------------- state ---------------- */
+  const store = {
+    get(k, d) { try { const v = localStorage.getItem(k); return v ? JSON.parse(v) : d; } catch { return d; } },
+    set(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch { /* storage unavailable */ } },
+  };
+
+  let lang = store.get("uomsa_lang", (navigator.language || "en").toLowerCase().startsWith("fr") ? "fr" : "en");
+  let cart = []; // no cart: each item is bought through its own Square payment link
+  let filter = "all";
+
+  const $ = (s, el = document) => el.querySelector(s);
+  const $$ = (s, el = document) => [...el.querySelectorAll(s)];
+  const t = (k) => T[lang][k] ?? k;
+  const byId = (id) => PRODUCTS.find((p) => p.id === id);
+  const groupOf = (p) => GROUPS[p.group];
+  const BASE = new URL(".", document.currentScript.src).href;
+  const LIVE = /(^|\.)uomsa\.ca$/.test(location.hostname) || ["localhost", "127.0.0.1"].includes(location.hostname);
+  const sstore = {
+    get(k) { try { return JSON.parse(sessionStorage.getItem(k) || "null"); } catch { return null; } },
+    set(k, v) { try { sessionStorage.setItem(k, JSON.stringify(v)); } catch { /* unavailable */ } },
+  };
+  let lastOrder = null, lastRequest = null;
+  const asset = (path) => BASE + path;
+  const sm = (path) => asset(/\/people-/.test(path) ? path.replace(/\.webp$/, "-sm.webp") : path);
+  const isMockup = (path) => /\/(hoodie|qz|tote)-/.test(path);
+  const imgSrcset = (src) => /\/people-/.test(src) ? `srcset="${sm(src)} 640w, ${asset(src)} 1400w" sizes="(max-width: 960px) 100vw, 55vw"` : "";
+  const isSized = (p) => !("one" in p.stock);
+  const sizesOf = (p) => Object.keys(p.stock);
+  const stockOf = (p, size) => p.stock[size || "one"] ?? 0;
+  const totalStock = (p) => Object.values(p.stock).reduce((a, b) => a + b, 0);
+  const inCart = (id, size) => cart.filter((l) => l.id === id && l.size === size).reduce((n, l) => n + l.qty, 0);
+  const leftLabel = (n) => t("left").replace("{n}", n) + (lang === "fr" && n > 1 ? "s" : "");
+  const lowLabel = (n) => (n > 0 && n <= CONFIG.lowStock ? t("onlyLeft").replace("{n}", n) : "");
+  const siblings = (p) => PRODUCTS.filter((x) => x.group === p.group);
+  const money = (cents) =>
+    new Intl.NumberFormat(lang === "fr" ? "fr-CA" : "en-CA", { style: "currency", currency: CONFIG.currency }).format(cents / 100);
+  const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+
+  const priceHTML = (p) =>
+    p.compareAt
+      ? `<span class="price-now sale">${money(p.price)}</span> <s class="price-was" aria-label="${t("was")}">${money(p.compareAt)}</s>`
+      : `<span class="price-now">${money(p.price)}</span>`;
+
+  /* ---------------- static text ---------------- */
+  function applyStaticText() {
+    document.documentElement.lang = lang;
+    $$("[data-i18n]").forEach((el) => (el.textContent = t(el.dataset.i18n)));
+    $("#langToggle").textContent = lang === "en" ? "FR" : "EN";
+    $("#langToggle").setAttribute("aria-label", lang === "en" ? "FR, passer en français" : "EN, switch to English");
+    $("#year").textContent = new Date().getFullYear();
+  }
+
+  /* ---------------- views ---------------- */
+  const SOCIALS = [
+    { name: "Instagram", url: "https://www.instagram.com/uomsa.aemuo/", d: "M12 2.2c3.2 0 3.6 0 4.8.1 1.2.1 1.8.2 2.2.4.6.2 1 .5 1.4.9.4.4.7.8.9 1.4.2.4.4 1 .4 2.2.1 1.3.1 1.6.1 4.8s0 3.6-.1 4.8c-.1 1.2-.2 1.8-.4 2.2-.2.6-.5 1-.9 1.4-.4.4-.8.7-1.4.9-.4.2-1 .4-2.2.4-1.3.1-1.6.1-4.8.1s-3.6 0-4.8-.1c-1.2-.1-1.8-.2-2.2-.4-.6-.2-1-.5-1.4-.9-.4-.4-.7-.8-.9-1.4-.2-.4-.4-1-.4-2.2C2.2 15.6 2.2 15.2 2.2 12s0-3.6.1-4.8c.1-1.2.2-1.8.4-2.2.2-.6.5-1 .9-1.4.4-.4.8-.7 1.4-.9.4-.2 1-.4 2.2-.4C8.4 2.2 8.8 2.2 12 2.2zm0 1.8c-3.1 0-3.5 0-4.7.1-1.1.1-1.7.2-2.1.4-.5.2-.9.4-1.2.8-.4.4-.6.7-.8 1.2-.2.4-.3 1-.4 2.1C2.7 8.5 2.7 8.9 2.7 12s0 3.5.1 4.7c.1 1.1.2 1.7.4 2.1.2.5.4.9.8 1.2.4.4.7.6 1.2.8.4.2 1 .3 2.1.4 1.2.1 1.6.1 4.7.1s3.5 0 4.7-.1c1.1-.1 1.7-.2 2.1-.4.5-.2.9-.4 1.2-.8.4-.4.6-.7.8-1.2.2-.4.3-1 .4-2.1.1-1.2.1-1.6.1-4.7s0-3.5-.1-4.7c-.1-1.1-.2-1.7-.4-2.1-.2-.5-.4-.9-.8-1.2-.4-.4-.7-.6-1.2-.8-.4-.2-1-.3-2.1-.4C15.5 4 15.1 4 12 4zm0 3.1a4.9 4.9 0 110 9.8 4.9 4.9 0 010-9.8zm0 8.1a3.2 3.2 0 100-6.4 3.2 3.2 0 000 6.4zm6.2-8.3a1.1 1.1 0 11-2.3 0 1.1 1.1 0 012.3 0z" },
+    { name: "TikTok", url: "https://www.tiktok.com/@uomsa.aemuo", d: "M16.6 5.8A4.3 4.3 0 0115.5 3h-3.1v12.4a2.6 2.6 0 01-2.6 2.5 2.6 2.6 0 01-2.6-2.6 2.6 2.6 0 013.4-2.5V9.6a5.7 5.7 0 00-6.5 5.7 5.7 5.7 0 005.7 5.7 5.7 5.7 0 005.7-5.7V9a7.3 7.3 0 004.3 1.4V7.3s-1.9.1-3.2-1.5z" },
+    { name: "Facebook", url: "https://www.facebook.com/uomsa.aemuo/", d: "M22 12a10 10 0 10-11.6 9.9v-7H7.9V12h2.5V9.8c0-2.5 1.5-3.9 3.8-3.9 1.1 0 2.2.2 2.2.2v2.5h-1.3c-1.2 0-1.6.8-1.6 1.6V12h2.8l-.4 2.9h-2.3v7A10 10 0 0022 12z" },
+    { name: "LinkedIn", url: "https://www.linkedin.com/company/university-of-ottawa-muslim-student-association/", d: "M20.4 20.5h-3.6v-5.6c0-1.3 0-3-1.8-3s-2.1 1.4-2.1 2.9v5.7H9.4V9h3.4v1.6h.1c.5-.9 1.6-1.8 3.4-1.8 3.6 0 4.3 2.4 4.3 5.5v6.2zM5.3 7.4a2.1 2.1 0 110-4.2 2.1 2.1 0 010 4.2zM7.1 20.5H3.6V9h3.5v11.5zM22.2 0H1.8C.8 0 0 .8 0 1.7v20.6c0 .9.8 1.7 1.8 1.7h20.4c1 0 1.8-.8 1.8-1.7V1.7C24 .8 23.2 0 22.2 0z" },
+    { name: "YouTube", url: "https://www.youtube.com/@UOMSA", d: "M23.5 6.2a3 3 0 00-2.1-2.1C19.5 3.6 12 3.6 12 3.6s-7.5 0-9.4.5A3 3 0 00.5 6.2 31 31 0 000 12a31 31 0 00.5 5.8 3 3 0 002.1 2.1c1.9.5 9.4.5 9.4.5s7.5 0 9.4-.5a3 3 0 002.1-2.1A31 31 0 0024 12a31 31 0 00-.5-5.8zM9.6 15.6V8.4l6.3 3.6-6.3 3.6z" },
+  ];
+
+  function cardHTML(p) {
+    const g = groupOf(p);
+    const sibs = siblings(p);
+    const out = totalStock(p) === 0;
+    return `
+      <a class="card ${out ? "is-out" : ""}" href="#/product/${p.id}" data-cat="${p.category}">
+        <div class="card-media">
+          <img src="${sm(p.images[0])}" alt="${esc(g.name[lang])}, ${esc(p.color[lang])}" loading="lazy" width="640" height="800">
+          <img class="card-alt" src="${sm(p.hover || p.images[1])}" alt="" loading="lazy" width="640" height="800">
+          ${out ? `<span class="tag tag-out">${t("soldOut")}</span>` : p.compareAt ? `<span class="tag">−${Math.round((1 - p.price / p.compareAt) * 100)}%</span>` : ""}
+        </div>
+        <div class="card-info">
+          <div>
+            <h3 class="card-title">${esc(g.name[lang])}</h3>
+            <p class="card-colour">${esc(p.color[lang])}${sibs.length > 1 ? `, ${sibs.length} ${t("colours")}` : ""}</p>
+          </div>
+          <p class="card-price">${priceHTML(p)}</p>
+        </div>
+      </a>`;
+  }
+
+  const REQUEST_SIZES = ["S", "M", "L", "XL", "XXL", "XXXL"];
+
+  const reqLineHTML = (presetId, presetSize, removable) => {
+    const p = byId(presetId);
+    return `
+      <div class="req-line">
+        <label class="req-field req-item"><span>${t("reqItem")}</span>
+          <select name="id">${PRODUCTS.map((x) => `<option value="${x.id}" ${x.id === presetId ? "selected" : ""}>${esc(groupOf(x).short[lang])}, ${esc(x.color[lang])}</option>`).join("")}</select>
+        </label>
+        <label class="req-field req-size" ${isSized(p) ? "" : "hidden"}><span>${t("reqSize")}</span>
+          <select name="size">${REQUEST_SIZES.map((x) => `<option ${x === presetSize ? "selected" : ""}>${x}</option>`).join("")}</select>
+        </label>
+        <label class="req-field req-qty"><span>${t("reqQty")}</span>
+          <select name="qty">${[1, 2, 3, 4, 5].map((n) => `<option>${n}</option>`).join("")}</select>
+        </label>
+        ${removable ? `<button type="button" class="req-remove" aria-label="${t("reqRemove")}" title="${t("reqRemove")}">×</button>` : ""}
+      </div>`;
+  };
+
+  function requestFormHTML(presetId = PRODUCTS[0].id, compact = false) {
+    const p = byId(presetId);
+    const presetSize = REQUEST_SIZES.find((x) => !stockOf(p, x)) || "L";
+    return `
+      <form class="req-form ${compact ? "is-compact" : ""}" novalidate>
+        <div class="req-lines">${reqLineHTML(presetId, presetSize, false)}</div>
+        <button type="button" class="req-add text-button">${t("reqAdd")}</button>
+        <div class="req-contact">
+          <label class="req-field"><span>${t("reqName")}</span>
+            <input name="name" autocomplete="name" required maxlength="80">
+          </label>
+          <label class="req-field"><span>${t("reqPhone")}</span>
+            <input name="phone" type="tel" inputmode="numeric" autocomplete="tel-national" placeholder="613 555 0123" required maxlength="12">
+            <small class="req-hint">${t("reqPhoneHint")}</small>
+          </label>
+        </div>
+        <input name="website" tabindex="-1" autocomplete="off" class="req-hp" aria-hidden="true">
+        <button type="submit" class="btn btn-dark req-submit">${t("reqSubmit")}</button>
+        <p class="req-msg" role="status" hidden></p>
+      </form>`;
+  }
+
+  const phoneDigits = (v) => v.replace(/\D/g, "").replace(/^[01]+/, "").slice(0, 10);
+  const phoneFormat = (d) => [d.slice(0, 3), d.slice(3, 6), d.slice(6, 10)].filter(Boolean).join(" ");
+  const phoneOk = (v) => /^[2-9]\d{2}[2-9]\d{6}$/.test(phoneDigits(v));
+
+  function bindRequestForms(root = document) {
+    $$(".req-form", root).forEach((form) => {
+      const lines = $(".req-lines", form);
+      const wireLine = (line) => {
+        const idSel = $("select[name=id]", line);
+        idSel.addEventListener("change", () => { $(".req-size", line).hidden = !isSized(byId(idSel.value)); });
+        $(".req-remove", line)?.addEventListener("click", () => { line.remove(); $(".req-add", form).hidden = false; });
+      };
+      $$(".req-line", form).forEach(wireLine);
+      const phone = form.elements.phone;
+      phone.addEventListener("input", () => {
+        phone.value = phoneFormat(phoneDigits(phone.value));
+        phone.classList.toggle("is-valid", phoneOk(phone.value));
+      });
+      $(".req-add", form).addEventListener("click", () => {
+        lines.insertAdjacentHTML("beforeend", reqLineHTML(PRODUCTS[0].id, "L", true));
+        const line = lines.lastElementChild;
+        wireLine(line);
+        $("select", line).focus();
+        if ($$(".req-line", form).length >= 6) $(".req-add", form).hidden = true;
+      });
+      form.addEventListener("submit", async (e) => {
+        e.preventDefault();
+        const btn = $(".req-submit", form);
+        const msg = $(".req-msg", form);
+        const f = form.elements;
+        const items = $$(".req-line", form).map((line) => {
+          const id = $("select[name=id]", line).value;
+          return { id, size: isSized(byId(id)) ? $("select[name=size]", line).value : "", qty: $("select[name=qty]", line).value };
+        });
+        const data = { items, name: f.name.value.trim(), phone: phoneDigits(f.phone.value), website: f.website.value, lang };
+        if (!data.name || !phoneOk(data.phone)) {
+          msg.textContent = data.name ? t("reqPhoneError") : t("reqError"); msg.className = "req-msg is-error"; msg.hidden = false;
+          (data.name ? f.phone : f.name).focus();
+          return;
+        }
+        btn.disabled = true; btn.textContent = t("reqSending");
+        try {
+          const preview = !CONFIG.waitlistUrl;
+          if (!preview) {
+            if (data.website) throw new Error("bot");
+            const sheetItems = data.items.map((it) => { const p = byId(it.id); return { product: `${groupOf(p).name.en}, ${p.color.en}`, size: it.size || "-", qty: it.qty }; });
+            // Google Apps Script: "no-cors" sends the row; the browser just can't read the reply
+            await fetch(CONFIG.waitlistUrl, { method: "POST", mode: "no-cors", headers: { "Content-Type": "text/plain;charset=utf-8" }, body: JSON.stringify({ name: data.name, phone: phoneFormat(data.phone), items: sheetItems, lang }) });
+          }
+          lastRequest = { ...data, preview };
+          sstore.set("uomsa_last_request", lastRequest);
+          location.hash = "#/reserved";
+        } catch (err) {
+          console.error(err);
+          btn.disabled = false; btn.textContent = t("reqSubmit");
+          msg.textContent = t("reqError"); msg.className = "req-msg is-error"; msg.hidden = false;
+        }
+      });
+    });
+  }
+
+  const SEEN_VISIBLE = 5; // 1 large + 4 small
+  function seenHTML(list, title, text, extraClass = "") {
+    if (!list?.length) return "";
+    return `
+      <section class="seen wrap ${extraClass}" id="seen">
+        <div class="seen-head">
+          <h2>${title}</h2>
+          ${text ? `<p>${text}</p>` : ""}
+        </div>
+        <div class="seen-grid">
+          ${list.map((src, i) => `<button type="button" class="seen-item ${i >= SEEN_VISIBLE ? "is-extra" : ""}" data-lb="${i}" aria-label="${t("photoOf").replace("{i}", i + 1).replace("{n}", list.length)}"><img src="${sm(src)}" alt="" loading="lazy" width="640" height="800"></button>`).join("")}
+        </div>
+        ${list.length > SEEN_VISIBLE ? `<button type="button" class="seen-more">${t("seenMore")}</button>` : ""}
+      </section>`;
+  }
+  function bindSeen(list) {
+    $$("#seen [data-lb]").forEach((b) => b.addEventListener("click", () => openLightbox(list, +b.dataset.lb)));
+    const more = $("#seen .seen-more");
+    more?.addEventListener("click", () => {
+      const open = $("#seen").classList.toggle("is-open");
+      more.textContent = open ? t("seenLess") : t("seenMore");
+      if (!open) $("#seen").scrollIntoView({ block: "start" });
+    });
+  }
+
+  function renderHome() {
+    const cats = ["all", "hoodies", "quarterzips", "totes"];
+    const items = PRODUCTS.filter((p) => filter === "all" || p.category === filter);
+    $("#view").innerHTML = `
+      <section class="hero">
+        <img class="hero-img" src="${asset("img/hero-people-800.webp")}" srcset="${asset("img/hero-people-800.webp")} 800w, ${asset("img/hero-people-1400.webp")} 1400w, ${asset("img/hero-people.webp")} 2400w" sizes="100vw" alt="Four UOMSA brothers wearing the hoodies and quarter-zips on campus" width="1800" height="1200" fetchpriority="high">
+        <div class="hero-copy wrap">
+          <h1><span class="hero-title">${t("heroTitle")}</span></h1>
+          <p class="hero-text">${t("heroText")}</p>
+          <a class="btn btn-dark" href="#shop" data-scroll>${t("heroCta")}</a>
+        </div>
+      </section>
+
+      <section class="wrap shop" id="shop">
+        <div class="shop-head">
+          <h2>${t("navShop")}</h2>
+          <div class="filters" role="tablist">
+            ${cats.map((c) => `<button type="button" role="tab" class="filter ${c === filter ? "is-active" : ""}" aria-selected="${c === filter}" data-filter="${c}">${t(c)}</button>`).join("")}
+          </div>
+        </div>
+        <div class="grid">
+          ${items.map(cardHTML).join("")}
+          ${filter === "all" ? `
+            <div class="card editorial">
+              <img src="${asset("img/ai-shelves.webp")}" alt="" loading="lazy">
+              <div class="editorial-copy">
+                <h3>${t("editorialTitle")}</h3>
+                <p>${t("editorialText")}</p>
+              </div>
+            </div>` : ""}
+        </div>
+      </section>
+
+      ${seenHTML(SEEN, t("seenTitle"), t("seenText"), "seen-home")}
+
+      <section class="request" id="request">
+        <details class="wrap request-box">
+          <summary class="request-bar">
+            <span class="request-title">${t("reqTitle")}</span>
+            <span class="request-cta">${t("reqCta")}<svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9l6 6 6-6"/></svg></span>
+          </summary>
+          <div class="request-inner">
+            <p class="request-text">${t("reqText")}</p>
+            ${requestFormHTML("hoodie-beige")}
+          </div>
+        </details>
+      </section>
+
+      <section class="info wrap">
+        <div><svg class="info-icon" viewBox="0 0 24 24" width="26" height="26" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M12 21s-6.5-5.6-6.5-11a6.5 6.5 0 0 1 13 0c0 5.4-6.5 11-6.5 11z"/><circle cx="12" cy="10" r="2.3"/></svg><h3>${t("info1t")}</h3><p>${t("info1")}</p></div>
+        <div><svg class="info-icon" viewBox="0 0 24 24" width="26" height="26" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5.5" width="18" height="13" rx="1.5"/><path d="M3 9.5h18M7 14.5h4"/></svg><h3>${t("info2t")}</h3><p>${t("info2")}</p></div>
+        <div><svg class="info-icon" viewBox="0 0 24 24" width="26" height="26" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20s-7.5-4.4-7.5-10A4.3 4.3 0 0 1 12 7.4 4.3 4.3 0 0 1 19.5 10c0 5.6-7.5 10-7.5 10z"/></svg><h3>${t("info3t")}</h3><p>${t("info3")}</p></div>
+      </section>
+`;
+
+    bindRequestForms($("#request"));
+    bindSeen(SEEN);
+    $$("[data-filter]").forEach((b) =>
+      b.addEventListener("click", () => {
+        filter = b.dataset.filter;
+        renderHome();
+        $("#shop").scrollIntoView({ block: "start" });
+      })
+    );
+    $$("[data-scroll]").forEach((a) =>
+      a.addEventListener("click", (e) => { e.preventDefault(); $("#shop").scrollIntoView({ behavior: "smooth" }); })
+    );
+  }
+
+  function renderProduct(id) {
+    const p = byId(id);
+    if (!p) return renderMessage(t("notFound"));
+    const g = groupOf(p);
+    const sibs = siblings(p);
+    const others = PRODUCTS.filter((x) => x.group !== p.group).slice(0, 3);
+    const sized = isSized(p);
+    let selectedSize = null;
+    const soldOut = totalStock(p) === 0;
+
+    $("#view").innerHTML = `
+      <section class="wrap product">
+        <div class="gallery">
+          <div class="gallery-stage">
+          <div class="gallery-track" id="track">
+            ${p.images.map((src, i) => `<img class="${isMockup(src) ? "is-mockup" : ""}" src="${sm(src)}" ${imgSrcset(src)} alt="${esc(g.name[lang])}, ${esc(p.color[lang])}, ${i + 1}/${p.images.length}" ${i ? 'loading="lazy"' : ""}>`).join("")}
+          </div>
+            <button type="button" class="g-arrow g-prev" aria-label="${t("prev")}"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 18l-6-6 6-6"/></svg></button>
+            <button type="button" class="g-arrow g-next" aria-label="${t("next")}"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg></button>
+            <span class="g-count" id="gCount" aria-live="polite">1 / ${p.images.length}</span>
+          </div>
+          <div class="g-dots" aria-hidden="true">${p.images.map((_, i) => `<span class="${i === 0 ? "is-active" : ""}"></span>`).join("")}</div>
+          <div class="thumbs">
+            ${p.images.map((src, i) => `<button type="button" class="thumb ${i === 0 ? "is-active" : ""} ${isMockup(src) ? "is-mockup" : ""}" data-i="${i}" aria-label="${i + 1}"><img src="${sm(src)}" alt="" loading="lazy"></button>`).join("")}
+          </div>
+        </div>
+
+        <div class="buybox">
+          <h1 class="product-title">${esc(g.name[lang])}</h1>
+          <p class="product-price">${priceHTML(p)}</p>
+          <p class="product-desc">${esc(g.description[lang])}</p>
+
+          ${sibs.length > 1 ? `
+            <div class="option">
+              <p class="option-label">${t("colour")} <span>${esc(p.color[lang])}</span></p>
+              <div class="swatches">
+                ${sibs.map((s) => `<a href="#/product/${s.id}" class="swatch ${s.id === p.id ? "is-active" : ""}" style="--sw:${s.swatch}" aria-label="${esc(s.color[lang])}" title="${esc(s.color[lang])}"></a>`).join("")}
+              </div>
+            </div>` : ""}
+
+          ${sized ? `
+            <div class="option">
+              <p class="option-label">${t("stockBySize")}</p>
+              <div class="sizes">
+                ${sizesOf(p).map((s) => {
+                  const n = stockOf(p, s);
+                  const note = n ? leftLabel(n) : t("soldOut");
+                  return `<div class="size ${n ? "" : "is-out"} ${n && n <= CONFIG.lowStock ? "is-low" : ""}"><span class="size-name">${s}</span><span class="size-left">${note}</span></div>`;
+                }).join("")}
+              </div>
+            </div>` : ""}
+
+          <p class="stock-note" id="stockNote">${sized ? "" : leftLabel(stockOf(p))}</p>
+
+          <div class="actions" id="actions">
+            ${soldOut ? `<button type="button" class="btn btn-dark btn-block" disabled>${t("soldOut")}</button>`
+              : `<a class="btn btn-dark btn-block" id="buyBtn" href="${p.link}" data-buy="${p.id}">${t("buyOn")}, ${money(p.price)}</a>`}
+            ${sized && !soldOut ? `<p class="size-hint muted">${t("sizeOnSquare")}</p>` : ""}
+          </div>
+          <p class="assurance muted">${t("info1t")}. ${t("securePay")}.</p>
+          ${sized || soldOut ? `<details class="req-inline">
+            <summary><span class="req-summary-q">${t("reqLink").split("?")[0]}?</span> <span class="req-summary-cta">${t("reqCta")}</span></summary>
+            <p class="req-inline-text">${t("reqText")}</p>
+            ${requestFormHTML(p.id, true)}
+          </details>` : ""}
+
+          <div class="accordions">
+            <details open>
+              <summary>${t("details")}</summary>
+              <ul>${g.details[lang].map((d) => `<li>${esc(d)}</li>`).join("")}</ul>
+            </details>
+            ${sized ? `<details><summary>${t("sizing")}</summary><p>${t("sizingText")}</p></details>` : ""}
+            <details><summary>${t("pickup")}</summary><p>${t("pickupText")}</p></details>
+          </div>
+        </div>
+      </section>
+
+      ${seenHTML(SEEN_BY_PRODUCT[p.id], t("seenOn"), "", "seen-product")}
+
+      <section class="wrap related">
+        <h2>${t("completeLook")}</h2>
+        <div class="grid grid-3">${others.map(cardHTML).join("")}</div>
+      </section>
+
+      ${soldOut ? "" : `
+      <div class="buybar" id="buybar" inert>
+        <div class="buybar-info">
+          <p class="buybar-name">${esc(g.short[lang])}, ${esc(p.color[lang])}</p>
+          <p class="buybar-price">${priceHTML(p)}</p>
+        </div>
+        <a class="btn btn-dark" id="barBtn" href="${p.link}" data-buy="${p.id}">${t("buyOn")}</a>
+      </div>`}`;
+
+    // gallery
+    const track = $("#track");
+    const thumbs = $$(".thumb");
+    thumbs.forEach((b) =>
+      b.addEventListener("click", () => track.scrollTo({ left: track.clientWidth * +b.dataset.i, behavior: "smooth" }))
+    );
+    $$("img", track).forEach((img, i) => img.addEventListener("click", () => openLightbox(p.images, i)));
+    bindSeen(SEEN_BY_PRODUCT[p.id]);
+    const total = p.images.length;
+    const dots = $$(".g-dots span");
+    const goTo = (i) => track.scrollTo({ left: track.clientWidth * Math.max(0, Math.min(total - 1, i)), behavior: "smooth" });
+    const cur = () => Math.round(track.scrollLeft / track.clientWidth);
+    $(".g-prev").addEventListener("click", () => goTo(cur() - 1));
+    $(".g-next").addEventListener("click", () => goTo(cur() + 1));
+    track.addEventListener("scroll", () => {
+      const i = cur();
+      thumbs.forEach((b, j) => b.classList.toggle("is-active", i === j));
+      dots.forEach((d, j) => d.classList.toggle("is-active", i === j));
+      $("#gCount").textContent = `${i + 1} / ${total}`;
+      const at = thumbs[i]; if (at) at.scrollIntoView({ block: "nearest", inline: "nearest", behavior: "smooth" });
+    }, { passive: true });
+
+    const inline = $(".req-inline");
+    if (inline) bindRequestForms(inline);
+    if (soldOut) { if (inline) inline.open = true; return; }
+
+    // remember which item was bought, for the thank-you page after Square
+    $$("[data-buy]").forEach((a) => a.addEventListener("click", () => sstore.set("uomsa_last_order", { id: p.id, at: Date.now() })));
+
+    // sticky bar on phones once the main buttons scroll out of view
+    const bar = $("#buybar");
+    if ("IntersectionObserver" in window) {
+      const io = new IntersectionObserver(([e]) => {
+        const show = !e.isIntersecting && e.boundingClientRect.top < 0;
+        bar.classList.toggle("is-on", show);
+        bar.inert = !show;
+      });
+      io.observe($("#actions"));
+      cleanup = () => io.disconnect();
+    }
+  }
+
+  function renderMessage(title, text = "", clear = false, extra = "") {
+    if (clear) { cart = []; saveCart(); }
+    $("#view").innerHTML = `
+      <section class="wrap message">
+        <h1>${title}</h1>
+        ${text ? `<p>${text}</p>` : ""}
+        <div class="message-actions">
+          ${extra}
+          <a class="btn ${extra ? "btn-outline" : "btn-dark"}" href="#/">${t("backToShop")}</a>
+        </div>
+      </section>`;
+  }
+
+  const lineSummary = (l) => {
+    const p = byId(l.id); if (!p) return "";
+    return `<li class="sum-line">
+      <img src="${sm(p.images[0])}" alt="">
+      <div><p class="sum-name">${esc(groupOf(p).name[lang])}</p><p class="muted">${esc(p.color[lang])}${l.size ? `, ${l.size}` : ""}, ${t("qty")} ${l.qty}</p></div>
+      ${l.noPrice ? "" : `<p class="sum-price">${money(p.price * l.qty)}</p>`}
+    </li>`;
+  };
+
+  function renderThanks(params) {
+    const last = sstore.get("uomsa_last_order");
+    const p = last && byId(last.id);
+    $("#view").innerHTML = `
+      <section class="wrap thanks">
+        <div class="thanks-main">
+          <h1>${t("orderTitle")}</h1>
+          <p class="thanks-intro">${t("orderIntro")}</p>
+          <h2>${t("nextTitle")}</h2>
+          <ol class="steps">
+            <li><span>1</span><div><p>${t("next1")}</p><a class="btn btn-dark" href="${CONFIG.pickupUrl}" target="_blank" rel="noopener">${t("schedulePickup")}</a></div></li>
+            <li><span>2</span><div><p>${t("next2")}</p></div></li>
+            <li><span>3</span><div><p>${t("next3")}</p></div></li>
+          </ol>
+        </div>
+        ${p ? `
+        <aside class="summary">
+          <h2>${t("yourItem")}</h2>
+          <ul><li class="sum-line">
+            <img src="${sm(p.images[0])}" alt="">
+            <div><p class="sum-name">${esc(groupOf(p).name[lang])}</p><p class="muted">${esc(p.color[lang])}</p></div>
+            <p class="sum-price">${money(p.price)}</p>
+          </li></ul>
+          <p class="muted small">${t("receiptNote")} ${t("taxNote")}</p>
+        </aside>` : ""}
+      </section>`;
+  }
+
+  function renderReserved() {
+    const r = lastRequest || sstore.get("uomsa_last_request");
+    if (!r) return renderHome();
+    $("#view").innerHTML = `
+      <section class="wrap thanks">
+        <div class="thanks-main">
+          ${r.preview ? `<p class="preview-note">${t("previewNote").replace("{what}", t("previewSheet"))}</p>` : ""}
+          <h1>${t("reservedTitle")}</h1>
+          <p class="thanks-intro">${t("reservedIntro").replace("{phone}", phoneFormat(r.phone))}</p>
+          <dl class="contact-sum"><dt>${t("reservedFor")}</dt><dd>${esc(r.name)}</dd><dt>${t("reservedPhone")}</dt><dd>${phoneFormat(r.phone)}</dd></dl>
+          <p class="thanks-intro">${t("reservedNext")}</p>
+          <a class="btn btn-dark" href="#/">${t("keepShoppingBtn")}</a>
+        </div>
+        <aside class="summary">
+          <h2>${t("orderItems")}</h2>
+          <ul>${r.items.map((l) => lineSummary({ ...l, noPrice: true })).join("")}</ul>
+        </aside>
+      </section>`;
+  }
+
+  // Standalone page to share on Instagram: uomsa.ca/shop#/reserve  (or #/reserve/hoodie-beige)
+  function renderReservePage(preset) {
+    const id = byId(preset) ? preset : "hoodie-beige";
+    $("#view").innerHTML = `
+      <section class="reserve-page">
+        <div class="reserve-media"><img src="${sm("img/people-beige-green.webp")}" alt=""></div>
+        <div class="reserve-body">
+          <h1>${t("reqTitle")}</h1>
+          <p class="reserve-text">${t("reqText")}</p>
+          ${requestFormHTML(id)}
+          <a class="reserve-back" href="#/">${t("keepShoppingBtn")}</a>
+        </div>
+      </section>`;
+    bindRequestForms($(".reserve-page"));
+  }
+
+  /* ---------------- lightbox ---------------- */
+  let lb = { list: [], i: 0 };
+  function openLightbox(list, i) {
+    lb = { list, i };
+    const el = $("#lightbox");
+    el.hidden = false;
+    document.body.classList.add("no-scroll");
+    showLb();
+    $(".lb-close", el).focus({ preventScroll: true });
+  }
+  function showLb() {
+    const img = $("#lbImg");
+    img.src = asset(lb.list[lb.i]);
+    $("#lbCount").textContent = `${lb.i + 1} / ${lb.list.length}`;
+  }
+  function closeLb() { $("#lightbox").hidden = true; document.body.classList.remove("no-scroll"); }
+  function stepLb(d) { lb.i = (lb.i + d + lb.list.length) % lb.list.length; showLb(); }
+
+  /* ---------------- router ---------------- */
+  let cleanup = () => {};
+  function route(keepScroll = false) {
+    const h = location.hash || "#/";
+    const params = new URLSearchParams(location.search);
+    cleanup(); cleanup = () => {};
+    if (params.has("merci") || h === "#/thanks") {
+      if (params.has("merci")) { sstore.set("uomsa_order_params", Object.fromEntries(params)); history.replaceState(null, "", location.pathname + "#/thanks"); }
+      renderThanks(params);
+    } else if (h === "#/reserved") {
+      renderReserved();
+    } else if (h.startsWith("#/reserve")) {
+      renderReservePage(h.split("/")[2]);
+    } else if (h.startsWith("#/product/")) {
+      renderProduct(h.split("/")[2]);
+    } else if (h === "#/" || h === "" || h === "#") {
+      renderHome();
+    } else {
+      return; // in-page anchors
+    }
+    if (!keepScroll && !h.startsWith("#shop")) window.scrollTo(0, 0);
+  }
+
+  /* ---------------- no cart (Square payment links) ---------------- */
+  const saveCart = () => {};
+
+  let toastTimer;
+  function toast(msg) {
+    const el = $("#toast");
+    el.textContent = msg;
+    el.classList.add("is-on");
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(() => el.classList.remove("is-on"), 2400);
+  }
+
+  /* ---------------- footer ---------------- */
+  function renderSocials() {
+    $("#socials").innerHTML = SOCIALS.map((s) =>
+      `<a href="${s.url}" target="_blank" rel="noopener" aria-label="${s.name}" title="${s.name}">
+         <svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path fill="currentColor" d="${s.d}"/></svg>
+       </a>`).join("");
+    $("#socialsLabel").textContent = t("follow");
+  }
+
+  /* ---------------- init ---------------- */
+  $("#langToggle").addEventListener("click", () => {
+    lang = lang === "en" ? "fr" : "en";
+    store.set("uomsa_lang", lang);
+    applyStaticText();
+    renderSocials();
+    route(true);
+  });
+  window.addEventListener("hashchange", route);
+  $(".lb-close").addEventListener("click", closeLb);
+  $(".lb-prev").addEventListener("click", () => stepLb(-1));
+  $(".lb-next").addEventListener("click", () => stepLb(1));
+  $("#lightbox").addEventListener("click", (e) => { if (e.target.id === "lightbox") closeLb(); });
+  document.addEventListener("keydown", (e) => {
+    if ($("#lightbox").hidden) return;
+    if (e.key === "Escape") closeLb();
+    if (e.key === "ArrowLeft") stepLb(-1);
+    if (e.key === "ArrowRight") stepLb(1);
+  });
+  let tx = null;
+  $("#lightbox").addEventListener("touchstart", (e) => { tx = e.touches[0].clientX; }, { passive: true });
+  $("#lightbox").addEventListener("touchend", (e) => { if (tx === null) return; const dx = e.changedTouches[0].clientX - tx; if (Math.abs(dx) > 40) stepLb(dx < 0 ? 1 : -1); tx = null; });
+
+  applyStaticText();
+  renderSocials();
+  route();
+})();
