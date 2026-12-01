@@ -441,3 +441,34 @@ div.size.is-out .size-name { text-decoration: line-through; }
 .size-hint { font-size: 13px; text-align: center; margin-top: 2px; }
 a.btn { text-decoration: none; }
 
+
+/* ---------- size picker (on-site checkout) ---------- */
+button.size { cursor: pointer; }
+button.size.is-active { background: var(--ink); border-color: var(--ink); color: #fff; }
+button.size.is-active .size-left { color: rgba(255,255,255,.75); }
+button.size:disabled { cursor: not-allowed; }
+.size-error { color: var(--sale); font-size: 13px; margin-top: 8px; }
+.bag-button[hidden] { display: none; }
+
+/* ---------- checkout page ---------- */
+.checkout { display: grid; grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr); gap: clamp(28px, 5vw, 72px); padding-top: 40px; padding-bottom: 88px; align-items: start; }
+.checkout h1 { font-size: clamp(32px, 3.6vw, 44px); margin: 14px 0 8px; }
+.checkout h2 { font-size: 20px; margin: 28px 0 14px; }
+.back-link { font-size: 14px; color: var(--muted); }
+.text-link { text-decoration: underline; text-underline-offset: 3px; }
+.co-fields { display: grid; gap: 14px; }
+.co-pickup { font-size: 14px; margin-top: 14px; padding: 12px 14px; background: var(--sand-soft); color: #3b3a36; }
+.co-wallets { display: grid; gap: 10px; }
+.co-wallets:empty { display: none; }
+.apple-pay-btn { height: 48px; width: 100%; -webkit-appearance: -apple-pay-button; -apple-pay-button-type: plain; -apple-pay-button-style: black; background: #000; }
+.co-or { display: flex; align-items: center; gap: 12px; color: var(--muted); font-size: 13px; margin: 18px 0 12px; }
+.co-or::before, .co-or::after { content: ""; flex: 1; height: 1px; background: var(--line); }
+.co-or[hidden] { display: none; }
+.co-card { min-height: 90px; }
+.co-error { color: var(--sale); font-size: 14px; margin: 4px 0 12px; }
+.co-secure { font-size: 12px; margin-top: 12px; text-align: center; }
+.checkout .summary { position: sticky; top: 88px; }
+@media (max-width: 960px) {
+  .checkout { grid-template-columns: minmax(0, 1fr); padding-top: 20px; }
+  .checkout .summary { position: static; order: -1; }
+}

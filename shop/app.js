@@ -17,7 +17,17 @@
       info2t: "Pay in seconds", info2: "Apple Pay, Google Pay or card, through Square.",
       info3t: "Supports the MSA", info3: "Every purchase funds initiatives for students.",
       colour: "Colour", size: "Size", chooseSize: "Choose a size",
-      addToBag: "Add to cart", buyNow: "Buy now", buyOn: "Buy now", sizeOnSquare: "You choose your size on the secure Square page.", stockBySize: "Stock by size", sizesAvail: "Available sizes", inStock: "In stock", yourItem: "Your item", receiptNote: "Your size and receipt are in the Square confirmation email.", added: "Added to your cart",
+      addToBag: "Add to cart", buyNow: "Buy now", buyOn: "Buy now", sizeOnSquare: "You choose your size on the secure Square page.", stockBySize: "Stock by size",
+      cart: "Cart", yourCart: "Your cart", emptyCart: "Your cart is empty.", addCart: "Add to cart", addedCart: "Added to your cart",
+      pickSize: "Choose a size", checkoutBtn: "Checkout", subtotalL: "Subtotal", removeL: "Remove", maxStock: "That's all we have in this size",
+      coTitle: "Checkout", coContact: "Your details", coName: "Full name", coEmail: "Email (for your receipt)", coPhone: "Phone (optional)",
+      coPay: "Payment", coPayBtn: "Pay {total}", coPaying: "Processing…", coOr: "or pay with card", coSecure: "Payments are processed securely by Square. We never see your card number.",
+      coPickup: "Pickup on campus, no shipping. You book your pickup time right after paying.",
+      coErrName: "Enter your name.", coErrEmail: "Enter a valid email so we can send your receipt.",
+      errDeclined: "Your card was declined. Try another card.", errCvv: "The security code (CVV) is incorrect.", errExpiry: "Check your card's expiry date.",
+      errPostal: "The postal code doesn't match your card.", errCard: "Check your card details.", errGeneric: "The payment didn't go through. You were not charged. Try again.",
+      errStock: "Sorry, we only have {n} left in {size}. Your cart was updated.", errLoad: "The payment form didn't load. Refresh the page or try again in a minute.",
+      orderNum: "Receipt", viewReceipt: "View your receipt", back: "Back", sizesAvail: "Available sizes", inStock: "In stock", yourItem: "Your item", receiptNote: "Your size and receipt are in the Square confirmation email.", added: "Added to your cart",
       details: "Details", sizing: "Sizing", pickup: "Pickup & exchanges",
       sizingText: "Unisex sizing. Between two sizes? Take the larger one for a relaxed fit, or ask us at the MSA table before ordering.",
       pickupText: "Orders are picked up on campus. Right after paying, you get a link to book your pickup time. Wrong size? Exchanges are possible at pickup, as long as stock allows.",
@@ -75,7 +85,17 @@
       info2t: "Paiement en quelques secondes", info2: "Apple Pay, Google Pay ou carte, via Square.",
       info3t: "Soutient la MSA", info3: "Chaque achat finance des initiatives pour les étudiants.",
       colour: "Couleur", size: "Taille", chooseSize: "Choisis une taille",
-      addToBag: "Ajouter au panier", buyNow: "Acheter maintenant", buyOn: "Acheter", sizeOnSquare: "Tu choisis ta taille sur la page sécurisée de Square.", stockBySize: "Stock par taille", sizesAvail: "Tailles disponibles", inStock: "En stock", yourItem: "Ton article", receiptNote: "Ta taille et ton reçu sont dans le courriel de confirmation de Square.", added: "Ajouté au panier",
+      addToBag: "Ajouter au panier", buyNow: "Acheter maintenant", buyOn: "Acheter", sizeOnSquare: "Tu choisis ta taille sur la page sécurisée de Square.", stockBySize: "Stock par taille",
+      cart: "Panier", yourCart: "Ton panier", emptyCart: "Ton panier est vide.", addCart: "Ajouter au panier", addedCart: "Ajouté au panier",
+      pickSize: "Choisis une taille", checkoutBtn: "Passer au paiement", subtotalL: "Sous-total", removeL: "Retirer", maxStock: "C'est tout ce qu'il nous reste dans cette taille",
+      coTitle: "Paiement", coContact: "Tes informations", coName: "Nom complet", coEmail: "Courriel (pour ton reçu)", coPhone: "Téléphone (facultatif)",
+      coPay: "Paiement", coPayBtn: "Payer {total}", coPaying: "Traitement…", coOr: "ou payer par carte", coSecure: "Les paiements sont traités de façon sécurisée par Square. Nous ne voyons jamais ton numéro de carte.",
+      coPickup: "Ramassage sur le campus, pas de livraison. Tu choisis ton heure de ramassage juste après le paiement.",
+      coErrName: "Entre ton nom.", coErrEmail: "Entre un courriel valide pour recevoir ton reçu.",
+      errDeclined: "Ta carte a été refusée. Essaie une autre carte.", errCvv: "Le code de sécurité (CVV) est incorrect.", errExpiry: "Vérifie la date d'expiration de ta carte.",
+      errPostal: "Le code postal ne correspond pas à ta carte.", errCard: "Vérifie les informations de ta carte.", errGeneric: "Le paiement n'a pas fonctionné. Tu n'as pas été débité. Réessaie.",
+      errStock: "Désolé, il nous reste seulement {n} en {size}. Ton panier a été mis à jour.", errLoad: "Le formulaire de paiement ne s'est pas chargé. Rafraîchis la page ou réessaie dans une minute.",
+      orderNum: "Reçu", viewReceipt: "Voir ton reçu", back: "Retour", sizesAvail: "Tailles disponibles", inStock: "En stock", yourItem: "Ton article", receiptNote: "Ta taille et ton reçu sont dans le courriel de confirmation de Square.", added: "Ajouté au panier",
       details: "Détails", sizing: "Tailles", pickup: "Ramassage et échanges",
       sizingText: "Tailles unisexes. Entre deux tailles ? Prends la plus grande pour un look plus ample, ou demande-nous à la table de la MSA avant de commander.",
       pickupText: "Les commandes se ramassent sur le campus. Juste après le paiement, tu reçois un lien pour réserver ton heure de ramassage. Mauvaise taille ? Échange possible au ramassage, selon le stock.",
@@ -128,7 +148,10 @@
   };
 
   let lang = store.get("uomsa_lang", (navigator.language || "en").toLowerCase().startsWith("fr") ? "fr" : "en");
-  let cart = []; // no cart: each item is bought through its own Square payment link
+  // "links": each item opens its Square payment link. "checkout": cart + payment on the site (when Square keys are set)
+  let MODE = "links";
+  let SQ = null; // { appId, locationId, sandbox }
+  let cart = store.get("uomsa_cart", []); // [{ id, size, qty }]
   let filter = "all";
 
   const $ = (s, el = document) => el.querySelector(s);
@@ -441,22 +464,29 @@
 
           ${sized ? `
             <div class="option">
-              <p class="option-label">${CONFIG.showCounts ? t("stockBySize") : t("sizesAvail")}</p>
+              <p class="option-label">${MODE === "checkout" ? `${t("size")} <span id="sizeLabel"></span>` : (CONFIG.showCounts ? t("stockBySize") : t("sizesAvail"))}</p>
               <div class="sizes">
                 ${sizesOf(p).map((s) => {
                   const n = stockOf(p, s);
                   const note = n ? (CONFIG.showCounts ? leftLabel(n) : t("inStock")) : t("soldOut");
-                  return `<div class="size ${n ? "" : "is-out"} ${CONFIG.showCounts && n && n <= CONFIG.lowStock ? "is-low" : ""}"><span class="size-name">${s}</span><span class="size-left">${note}</span></div>`;
+                  const cls = `size ${n ? "" : "is-out"} ${CONFIG.showCounts && n && n <= CONFIG.lowStock ? "is-low" : ""}`;
+                  return MODE === "checkout"
+                    ? `<button type="button" class="${cls}" data-size="${s}" ${n ? "" : "disabled"}><span class="size-name">${s}</span><span class="size-left">${note}</span></button>`
+                    : `<div class="${cls}"><span class="size-name">${s}</span><span class="size-left">${note}</span></div>`;
                 }).join("")}
               </div>
+              <p class="size-error" id="sizeError" hidden>${t("pickSize")}</p>
             </div>` : ""}
 
           <p class="stock-note" id="stockNote">${sized || !CONFIG.showCounts ? "" : leftLabel(stockOf(p))}</p>
 
           <div class="actions" id="actions">
             ${soldOut ? `<button type="button" class="btn btn-dark btn-block" disabled>${t("soldOut")}</button>`
-              : `<a class="btn btn-dark btn-block" id="buyBtn" href="${p.link}" data-buy="${p.id}">${t("buyOn")}, ${money(p.price)}</a>`}
-            ${sized && !soldOut ? `<p class="size-hint muted">${t("sizeOnSquare")}</p>` : ""}
+              : MODE === "checkout"
+                ? `<button type="button" class="btn btn-dark btn-block" id="addBtn">${t("addCart")}, ${money(p.price)}</button>
+                   <button type="button" class="btn btn-outline btn-block" id="buyNowBtn">${t("buyNow")}</button>`
+                : `<a class="btn btn-dark btn-block" id="buyBtn" href="${p.link}" data-buy="${p.id}">${t("buyOn")}, ${money(p.price)}</a>`}
+            ${sized && !soldOut && MODE !== "checkout" ? `<p class="size-hint muted">${t("sizeOnSquare")}</p>` : ""}
           </div>
           <p class="assurance muted">${t("info1t")}. ${t("securePay")}.</p>
           ${sized || soldOut ? `<details class="req-inline">
@@ -489,7 +519,8 @@
           <p class="buybar-name">${esc(g.short[lang])}, ${esc(p.color[lang])}</p>
           <p class="buybar-price">${priceHTML(p)}</p>
         </div>
-        <a class="btn btn-dark" id="barBtn" href="${p.link}" data-buy="${p.id}">${t("buyOn")}</a>
+        ${MODE === "checkout" ? `<button type="button" class="btn btn-dark" id="barBtn">${sized ? t("pickSize") : t("addCart")}</button>`
+          : `<a class="btn btn-dark" id="barBtn" href="${p.link}" data-buy="${p.id}">${t("buyOn")}</a>`}
       </div>`}`;
 
     // gallery
@@ -520,6 +551,28 @@
 
     // remember which item was bought, for the thank-you page after Square
     $$("[data-buy]").forEach((a) => a.addEventListener("click", () => sstore.set("uomsa_last_order", { id: p.id, at: Date.now() })));
+
+    if (MODE === "checkout") {
+      let size = sized ? null : "one";
+      const barBtn = $("#barBtn");
+      $$(".size[data-size]").forEach((b) => b.addEventListener("click", () => {
+        size = b.dataset.size;
+        $$(".size[data-size]").forEach((x) => x.classList.toggle("is-active", x === b));
+        $("#sizeLabel").textContent = size;
+        $("#sizeError").hidden = true;
+        if (barBtn) barBtn.textContent = t("addCart");
+      }));
+      const need = () => {
+        if (size) return false;
+        $("#sizeError").hidden = false;
+        $(".sizes").scrollIntoView({ behavior: "smooth", block: "center" });
+        return true;
+      };
+      const add = () => { if (!need() && addToCart(p.id, size)) openDrawer(); };
+      $("#addBtn").addEventListener("click", add);
+      if (barBtn) barBtn.addEventListener("click", add);
+      $("#buyNowBtn").addEventListener("click", () => { if (!need() && addToCart(p.id, size, true)) location.hash = "#/checkout"; });
+    }
 
     // sticky bar on phones once the main buttons scroll out of view
     const bar = $("#buybar");
@@ -558,6 +611,7 @@
 
   function renderThanks(params) {
     const last = sstore.get("uomsa_last_order");
+    if (last?.items?.length) return renderPaidThanks(last);
     const p = last && byId(last.id);
     $("#view").innerHTML = `
       <section class="wrap thanks">
@@ -581,6 +635,34 @@
           </li></ul>
           <p class="muted small">${t("receiptNote")} ${t("taxNote")}</p>
         </aside>` : ""}
+      </section>`;
+  }
+
+  function renderPaidThanks(o) {
+    $("#view").innerHTML = `
+      <section class="wrap thanks">
+        <div class="thanks-main">
+          <h1>${t("orderTitle")}</h1>
+          <p class="thanks-intro">${t("orderIntro")}</p>
+          ${o.receiptNumber ? `<p class="muted small">${t("orderNum")} ${esc(o.receiptNumber)}${o.receiptUrl ? `. <a class="text-link" href="${esc(o.receiptUrl)}" target="_blank" rel="noopener">${t("viewReceipt")}</a>` : ""}</p>` : ""}
+          <h2>${t("nextTitle")}</h2>
+          <ol class="steps">
+            <li><span>1</span><div><p>${t("next1")}</p><a class="btn btn-dark" href="${CONFIG.pickupUrl}" target="_blank" rel="noopener">${t("schedulePickup")}</a></div></li>
+            <li><span>2</span><div><p>${t("next2")}</p></div></li>
+            <li><span>3</span><div><p>${t("next3")}</p></div></li>
+          </ol>
+        </div>
+        <aside class="summary">
+          <h2>${t("orderItems")}</h2>
+          <ul>${o.items.map((l) => {
+            const p = byId(l.id); if (!p) return "";
+            return `<li class="sum-line"><img src="${sm(p.images[0])}" alt="">
+              <div><p class="sum-name">${esc(groupOf(p).name[lang])}</p><p class="muted">${esc(p.color[lang])}${l.size && l.size !== "one" ? `, ${l.size}` : ""}, ${t("qty")} ${l.qty}</p></div>
+              <p class="sum-price">${money((l.price ?? p.price) * l.qty)}</p></li>`;
+          }).join("")}</ul>
+          <div class="subtotal"><span>${t("total")}</span><span>${money(o.total)}</span></div>
+          <p class="muted small">${t("taxNote")}</p>
+        </aside>
       </section>`;
   }
 
@@ -647,6 +729,9 @@
     if (params.has("merci") || h === "#/thanks") {
       if (params.has("merci")) { sstore.set("uomsa_order_params", Object.fromEntries(params)); history.replaceState(null, "", location.pathname + "#/thanks"); }
       renderThanks(params);
+    } else if (h === "#/checkout") {
+      if (MODE !== "checkout" || !cart.length) { location.hash = "#/"; return; }
+      renderCheckout();
     } else if (h === "#/reserved") {
       renderReserved();
     } else if (h.startsWith("#/reserve")) {
@@ -662,7 +747,227 @@
   }
 
   /* ---------------- no cart (Square payment links) ---------------- */
-  const saveCart = () => {};
+  const saveCart = () => { store.set("uomsa_cart", cart); renderCart(); };
+  const cartCount = () => cart.reduce((n, l) => n + l.qty, 0);
+  const cartTotal = () => cart.reduce((n, l) => n + (byId(l.id)?.price || 0) * l.qty, 0);
+  const maxFor = (l) => Math.min(10, stockOf(byId(l.id), l.size === "one" ? null : l.size) || 0);
+
+  function addToCart(id, size, quiet = false) {
+    const p = byId(id);
+    const key = size || "one";
+    const line = cart.find((l) => l.id === id && l.size === key);
+    const have = stockOf(p, key === "one" ? null : key);
+    if ((line?.qty || 0) + 1 > Math.min(10, have)) { toast(t("maxStock")); return !!line && quiet; }
+    if (line) line.qty += 1; else cart.push({ id, size: key, qty: 1 });
+    saveCart();
+    if (!quiet) toast(t("addedCart"));
+    return true;
+  }
+
+  function renderCart() {
+    const btn = $("#cartButton");
+    if (!btn) return;
+    btn.hidden = MODE !== "checkout";
+    cart = cart.filter((l) => byId(l.id));
+    $("#cartCount").textContent = cartCount();
+    btn.setAttribute("aria-label", `${t("cart")} ${cartCount()}`);
+    const body = $("#drawerBody"), foot = $("#drawerFoot");
+    $("#drawerTitle").textContent = t("yourCart");
+    $("#drawerClose").textContent = t("close");
+    if (!cart.length) {
+      body.innerHTML = `<div class="empty"><p>${t("emptyCart")}</p><a href="#/" class="btn btn-outline" data-close>${t("keepShopping")}</a></div>`;
+      foot.innerHTML = "";
+    } else {
+      body.innerHTML = cart.map((l, i) => {
+        const p = byId(l.id);
+        return `<div class="line">
+          <a href="#/product/${p.id}" data-close><img src="${sm(p.images[0])}" alt=""></a>
+          <div class="line-info">
+            <p class="line-title">${esc(groupOf(p).name[lang])}</p>
+            <p class="muted">${esc(p.color[lang])}${l.size !== "one" ? `, ${l.size}` : ""}</p>
+            <div class="line-row">
+              <div class="stepper" aria-label="${t("qty")}">
+                <button type="button" data-dec="${i}" aria-label="−">−</button><span>${l.qty}</span>
+                <button type="button" data-inc="${i}" aria-label="+" ${l.qty >= maxFor(l) ? "disabled" : ""}>+</button>
+              </div>
+              <button type="button" class="text-button small" data-rm="${i}">${t("removeL")}</button>
+            </div>
+          </div>
+          <p class="line-price">${money(p.price * l.qty)}</p>
+        </div>`;
+      }).join("");
+      foot.innerHTML = `
+        <div class="subtotal"><span>${t("subtotalL")}</span><span>${money(cartTotal())}</span></div>
+        <p class="muted small">${t("taxNote")}</p>
+        <a class="btn btn-dark btn-block" href="#/checkout" data-close>${t("checkoutBtn")}</a>`;
+    }
+    $$("[data-inc]", body).forEach((b) => b.addEventListener("click", () => { const l = cart[+b.dataset.inc]; if (l.qty < maxFor(l)) { l.qty++; saveCart(); } }));
+    $$("[data-dec]", body).forEach((b) => b.addEventListener("click", () => { const l = cart[+b.dataset.dec]; if (--l.qty < 1) cart.splice(+b.dataset.dec, 1); saveCart(); }));
+    $$("[data-rm]", body).forEach((b) => b.addEventListener("click", () => { cart.splice(+b.dataset.rm, 1); saveCart(); }));
+    $$("[data-close]", $("#drawer")).forEach((a) => a.addEventListener("click", closeDrawer));
+  }
+
+  let lastFocus = null;
+  function openDrawer() {
+    lastFocus = document.activeElement;
+    renderCart();
+    $("#scrim").hidden = false;
+    requestAnimationFrame(() => { $("#drawer").classList.add("is-open"); $("#scrim").classList.add("is-open"); });
+    $("#drawer").inert = false;
+    document.body.classList.add("no-scroll");
+    $("#drawerClose").focus({ preventScroll: true });
+  }
+  function closeDrawer() {
+    if (!$("#drawer").classList.contains("is-open")) return;
+    $("#drawer").classList.remove("is-open");
+    $("#scrim").classList.remove("is-open");
+    $("#drawer").inert = true;
+    document.body.classList.remove("no-scroll");
+    setTimeout(() => ($("#scrim").hidden = true), 250);
+    lastFocus?.focus?.({ preventScroll: true });
+  }
+
+  /* ---------- on-site payment with Square Web Payments SDK ---------- */
+  let sqPayments = null;
+  function loadSquareSdk() {
+    if (window.Square) return Promise.resolve();
+    return new Promise((ok, fail) => {
+      const s = document.createElement("script");
+      s.src = SQ.sandbox ? "https://sandbox.web.squarecdn.com/v1/square.js" : "https://web.squarecdn.com/v1/square.js";
+      s.onload = ok; s.onerror = fail;
+      document.head.appendChild(s);
+    });
+  }
+  const amountStr = (c) => (c / 100).toFixed(2);
+  const newKey = () => (crypto.randomUUID ? crypto.randomUUID() : String(Date.now()) + Math.random().toString(16).slice(2));
+
+  async function renderCheckout() {
+    const total = cartTotal();
+    const saved = store.get("uomsa_buyer", {});
+    $("#view").innerHTML = `
+      <section class="wrap checkout">
+        <div class="co-main">
+          <a class="text-link back-link" href="#/">← ${t("back")}</a>
+          <h1>${t("coTitle")}</h1>
+          <form id="coForm" novalidate>
+            <h2>${t("coContact")}</h2>
+            <div class="co-fields">
+              <label class="req-field"><span>${t("coName")}</span><input name="name" autocomplete="name" required maxlength="80" value="${esc(saved.name || "")}"></label>
+              <label class="req-field"><span>${t("coEmail")}</span><input name="email" type="email" inputmode="email" autocomplete="email" required maxlength="120" value="${esc(saved.email || "")}"></label>
+              <label class="req-field"><span>${t("coPhone")}</span><input name="phone" type="tel" inputmode="numeric" autocomplete="tel-national" maxlength="12" placeholder="613 555 0123" value="${esc(saved.phone || "")}"></label>
+            </div>
+            <p class="co-pickup muted">${t("coPickup")}</p>
+            <h2>${t("coPay")}</h2>
+            <div id="walletButtons" class="co-wallets"></div>
+            <p class="co-or" id="coOr" hidden><span>${t("coOr")}</span></p>
+            <div id="cardContainer" class="co-card"></div>
+            <p class="co-error" id="coError" role="alert" hidden></p>
+            <button type="submit" class="btn btn-dark btn-block" id="payBtn" disabled>${t("coPayBtn").replace("{total}", money(total))}</button>
+            <p class="co-secure muted">${t("coSecure")}</p>
+          </form>
+        </div>
+        <aside class="summary">
+          <h2>${t("orderItems")}</h2>
+          <ul>${cart.map((l) => { const p = byId(l.id); return `<li class="sum-line"><img src="${sm(p.images[0])}" alt="">
+            <div><p class="sum-name">${esc(groupOf(p).name[lang])}</p><p class="muted">${esc(p.color[lang])}${l.size !== "one" ? `, ${l.size}` : ""}, ${t("qty")} ${l.qty}</p></div>
+            <p class="sum-price">${money(p.price * l.qty)}</p></li>`; }).join("")}</ul>
+          <div class="subtotal"><span>${t("total")}</span><span>${money(total)}</span></div>
+          <p class="muted small">${t("taxNote")}</p>
+        </aside>
+      </section>`;
+
+    const form = $("#coForm"), err = $("#coError"), payBtn = $("#payBtn");
+    const phone = form.elements.phone;
+    phone.addEventListener("input", () => { phone.value = phoneFormat(phoneDigits(phone.value)); });
+    const showErr = (m) => { err.textContent = m; err.hidden = !m; };
+    const key = newKey(); // same key for retries of this attempt → never charged twice
+
+    let card = null;
+    try {
+      await loadSquareSdk();
+      sqPayments = sqPayments || window.Square.payments(SQ.appId, SQ.locationId);
+      card = await sqPayments.card({
+        style: {
+          input: { fontFamily: "Roboto, Arial, sans-serif", fontSize: "16px", color: "#141414" },
+          "input::placeholder": { color: "#a9a69f" },
+          ".input-container": { borderColor: "#e4e0d8", borderRadius: "0px" },
+          ".input-container.is-focus": { borderColor: "#1d3a2a" },
+          ".input-container.is-error": { borderColor: "#8a3b2e" },
+        },
+      });
+      await card.attach("#cardContainer");
+      payBtn.disabled = false;
+    } catch (e) { console.error(e); showErr(t("errLoad")); return; }
+
+    // Apple Pay / Google Pay (shown only when the device supports them)
+    const req = sqPayments.paymentRequest({ countryCode: "CA", currencyCode: "CAD", total: { amount: amountStr(total), label: "UOMSA" } });
+    const wallets = [];
+    try { const gp = await sqPayments.googlePay(req); await gp.attach("#walletButtons", { buttonColor: "black", buttonSizeMode: "fill", buttonType: "plain" }); wallets.push(["gp", gp]); } catch { /* not available */ }
+    try { const ap = await sqPayments.applePay(req); const b = document.createElement("button"); b.type = "button"; b.className = "apple-pay-btn"; b.setAttribute("aria-label", "Apple Pay"); $("#walletButtons").prepend(b); wallets.push(["ap", ap, b]); } catch { /* not available */ }
+    if (wallets.length) $("#coOr").hidden = false;
+
+    const buyer = () => ({ name: form.elements.name.value.trim(), email: form.elements.email.value.trim(), phone: phoneDigits(form.elements.phone.value) });
+    const valid = () => {
+      const b = buyer();
+      if (!b.name) { showErr(t("coErrName")); form.elements.name.focus(); return null; }
+      if (!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(b.email)) { showErr(t("coErrEmail")); form.elements.email.focus(); return null; }
+      return b;
+    };
+
+    async function pay(method) {
+      const b = valid(); if (!b) return;
+      showErr("");
+      store.set("uomsa_buyer", b);
+      const label = payBtn.textContent;
+      payBtn.disabled = true; payBtn.textContent = t("coPaying");
+      try {
+        const r = await method.tokenize();
+        if (r.status !== "OK") throw Object.assign(new Error("tokenize"), { code: "card" });
+        let verificationToken;
+        try {
+          const v = await sqPayments.verifyBuyer(r.token, { amount: amountStr(total), currencyCode: "CAD", intent: "CHARGE",
+            billingContact: { givenName: b.name, email: b.email, countryCode: "CA" } });
+          verificationToken = v?.token;
+        } catch { /* verification not required */ }
+        const res = await fetch("/api/pay", { method: "POST", headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ items: cart.map(({ id, size, qty }) => ({ id, size, qty })), sourceId: r.token, verificationToken, buyer: b, idempotencyKey: key }) });
+        const out = await res.json().catch(() => ({}));
+        if (out.ok) {
+          sstore.set("uomsa_last_order", { ...out, at: Date.now() });
+          cart = []; saveCart();
+          location.hash = "#/thanks";
+          return;
+        }
+        if (out.error === "out_of_stock") {
+          const p = byId(out.id); if (p) p.stock[out.size || "one"] = out.available;
+          cart.forEach((l) => { if (l.id === out.id && l.size === (out.size || "one")) l.qty = Math.min(l.qty, out.available); });
+          cart = cart.filter((l) => l.qty > 0); saveCart();
+          showErr(t("errStock").replace("{n}", out.available).replace("{size}", out.size === "one" ? "" : out.size));
+          return setTimeout(() => route(true), 2500);
+        }
+        showErr({ declined: t("errDeclined"), cvv: t("errCvv"), expiry: t("errExpiry"), postal: t("errPostal"), card: t("errCard"), email: t("coErrEmail"), name: t("coErrName") }[out.error] || t("errGeneric"));
+      } catch (e) {
+        console.error(e);
+        showErr(e.code === "card" ? t("errCard") : t("errGeneric"));
+      } finally {
+        payBtn.disabled = false; payBtn.textContent = label;
+      }
+    }
+    form.addEventListener("submit", (e) => { e.preventDefault(); pay(card); });
+    for (const [kind, m, btn] of wallets) {
+      if (kind === "gp") $("#walletButtons").addEventListener("click", (e) => { if (!e.target.closest(".apple-pay-btn")) { e.preventDefault(); pay(m); } });
+      if (kind === "ap") btn.addEventListener("click", (e) => { e.preventDefault(); pay(m); });
+    }
+  }
+
+  async function loadConfig() {
+    try {
+      const res = await fetch("/api/config", { headers: { Accept: "application/json" } });
+      const c = await res.json();
+      if (c.checkout && c.appId && c.locationId) { MODE = "checkout"; SQ = c; }
+    } catch { /* stays on payment links */ }
+    renderCart();
+  }
 
   /* live stock from Square, through the Cloudflare function */
   const SIZE_ORDER = ["XS", "S", "M", "L", "XL", "XXL", "XXXL", "one"];
@@ -708,8 +1013,10 @@
     applyStaticText();
     renderSocials();
     route(true);
+    renderCart();
   });
-  window.addEventListener("hashchange", route);
+  window.addEventListener("hashchange", () => route());
+  if ("scrollRestoration" in history) history.scrollRestoration = "manual";
   $(".lb-close").addEventListener("click", closeLb);
   $(".lb-prev").addEventListener("click", () => stepLb(-1));
   $(".lb-next").addEventListener("click", () => stepLb(1));
@@ -726,6 +1033,12 @@
 
   applyStaticText();
   renderSocials();
-  route();
-  loadStock();
+  $("#cartButton").addEventListener("click", openDrawer);
+  $("#drawerClose").addEventListener("click", closeDrawer);
+  $("#scrim").addEventListener("click", closeDrawer);
+  document.addEventListener("keydown", (e) => e.key === "Escape" && closeDrawer());
+
+  renderCart();
+  // decide the mode before the first render, so product pages show the right buttons
+  Promise.race([loadConfig(), new Promise((r) => setTimeout(r, 1500))]).then(() => { route(); loadStock(); });
 })();

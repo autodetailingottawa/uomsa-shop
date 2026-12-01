@@ -79,3 +79,17 @@ Tant que `waitlistUrl` est vide, le formulaire montre le parcours en « mode ape
 ## 5. Ramassage
 
 Le bouton de la page de remerciement ouvre le Calendly « Hoodie pick up » (`pickupUrl` dans `products.js`).
+
+## 4. Paiement directement sur le site (Square Web Payments)
+
+Tant que les 3 variables ci-dessous n'existent pas, le site garde les liens de paiement Square.
+Dès qu'elles sont ajoutées dans Cloudflare (Workers & Pages > uomsa-shop > Settings > Variables and Secrets, environnement Production) puis redéployées, le panier et le paiement sur le site s'activent tout seuls.
+
+| Variable | Type | Où la trouver |
+|---|---|---|
+| SQUARE_APP_ID | Text | developer.squareup.com > app « UOMSA Site » > Credentials (Production) > Application ID |
+| SQUARE_LOCATION_ID | Text | même app > Locations > ID de la boutique |
+| SQUARE_ACCESS_TOKEN | **Secret** | même app > Credentials (Production) > Access token |
+
+Apple Pay : app > Apple Pay > Add domain `uomsa-shop.pages.dev`, télécharger le fichier de vérification et le mettre dans `.well-known/apple-developer-merchantid-domain-association` à la racine du repo, puis cliquer Verify.
+Google Pay fonctionne sans configuration.
