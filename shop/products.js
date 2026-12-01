@@ -116,7 +116,7 @@ const PRODUCTS = [
     id: "tote",
     link: "https://square.link/u/qtbx9vnC",
     hover: "img/people-tote.webp",
-    stock: { one: 43 },
+    stock: { one: 32 },
     group: "tote",
     category: "totes",
     price: 1499,
