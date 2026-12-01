@@ -39,15 +39,21 @@ Les chemins des fichiers commencent par `/shop/`. Si le dossier est mis ailleurs
 Le client choisit sa taille et paie sur la page Square.
 
 **À régler dans chaque lien Square** (Square Dashboard → Payments → Payment links → modifier le lien) :
-- Si l'option de redirection après le paiement existe, mettre : `https://www.uomsa.ca/shop?merci=1`. Le client revient alors sur la page « Commande confirmée » du site, avec le bouton pour réserver son ramassage.
+- Si l'option de redirection après le paiement existe, mettre : `https://uomsa-shop.pages.dev/shop?merci=1`. Le client revient alors sur la page « Commande confirmée » du site, avec le bouton pour réserver son ramassage.
 - Le mode de récupération : ramassage.
 - Vérifier le prix et les tailles (variantes) de chaque lien.
 
 Pour changer un lien : modifier la ligne `link:` du produit dans `shop/products.js`.
 
-## 3. Stock affiché sur le site
+## 3. Stock affiché sur le site (automatique)
 
-Le stock par taille est écrit dans `shop/products.js` (ligne `stock:` de chaque produit). Square garde le vrai compte, mais le site ne le lit pas automatiquement. Quand une taille est épuisée ou réapprovisionnée, changer le chiffre (exemple : `L: 7` → `L: 0`). Une taille à 0 s'affiche « Épuisé ».
+Le site lit le stock **directement dans Square** à chaque visite (fonction `functions/api/stock.js`, hébergée par Cloudflare). On change le stock seulement dans Square, et le site suit.
+
+Une seule chose à faire, une fois : dans Cloudflare → Workers & Pages → **uomsa-shop** → Settings → **Variables and Secrets**, ajouter un secret `SQUARE_ACCESS_TOKEN` (Square Developer Console → ton app → Credentials → **Production** → Access token), puis redéployer.
+
+Les noms des articles dans Square doivent rester : « Green MSA hoodie », « Beige MSA hoodie 26/27 », « Green quarter zips », « Black quarter zips », « Tote bag » (ou « Tote bag price »). Si un nom change, mettre à jour la liste en haut de `functions/api/stock.js`. Les tailles sont lues depuis les variantes (Medium, Large, Extra large, 2 Extra large, 3 Extra large) ; la variante « Regular » est ignorée.
+
+Sans le secret, le site utilise les chiffres de secours dans `shop/products.js`.
 
 ## 4. Formulaire « Ta taille n'est pas là ? » → Google Sheet
 

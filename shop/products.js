@@ -7,14 +7,16 @@
 const CONFIG = {
   // "Reserve your size" form: paste the Google Apps Script /exec URL here (see README). Empty = preview mode.
   waitlistUrl: "",
+  // Live stock from Square (Cloudflare function /api/stock). If unavailable, the "stock" numbers below are used.
+  stockEndpoint: "/api/stock",
   pickupUrl: "https://calendly.com/uomsa-marketing/30min", // pickup booking page shown after payment
   currency: "CAD",
   lowStock: 3, // show the count in red at or below this number
 };
 
-/* Each product has its Square payment link ("link") and its stock per size ("stock").
-   Square handles the real payment and the real inventory: update the "stock" numbers
-   here by hand when you restock or sell out (last update: Nov 17, 2026). */
+/* Each product has its Square payment link ("link") and a backup stock per size ("stock").
+   On the live site the stock comes from Square automatically; these numbers are only
+   used if Square can't be reached. */
 
 const PRODUCTS = [
   {

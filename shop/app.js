@@ -664,6 +664,24 @@
   /* ---------------- no cart (Square payment links) ---------------- */
   const saveCart = () => {};
 
+  /* live stock from Square, through the Cloudflare function */
+  const SIZE_ORDER = ["XS", "S", "M", "L", "XL", "XXL", "XXXL", "one"];
+  async function loadStock() {
+    if (!CONFIG.stockEndpoint) return;
+    try {
+      const res = await fetch(CONFIG.stockEndpoint, { headers: { Accept: "application/json" } });
+      const data = await res.json();
+      if (!data.live || !data.stock) return;
+      for (const p of PRODUCTS) {
+        const live = data.stock[p.id];
+        if (!live || !Object.keys(live).length) continue;
+        p.stock = Object.fromEntries(Object.entries(live).sort((a, b) => SIZE_ORDER.indexOf(a[0]) - SIZE_ORDER.indexOf(b[0])));
+      }
+      const h = location.hash || "#/";
+      if ((h === "#/" || h.startsWith("#/product") || h === "#shop") && $("#lightbox").hidden) route(true);
+    } catch { /* keep backup numbers */ }
+  }
+
   let toastTimer;
   function toast(msg) {
     const el = $("#toast");
@@ -708,4 +726,5 @@
   applyStaticText();
   renderSocials();
   route();
+  loadStock();
 })();
