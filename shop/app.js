@@ -47,9 +47,11 @@
       seenTitle: "Seen on campus", seenMore: "See more photos", seenLess: "Show fewer photos", seenOn: "Worn on campus", photoOf: "Photo {i} of {n}", video: "Video",
       seenText: "Real photos from our shoot. No filters, no models, just the brothers wearing the merch.",
       orderTitle: "Order confirmed",
+      xsTitle: "Add a little extra?", xsText: "Want to add one of these before you pay?", xsAdd: "Add", xsContinue: "No thanks, continue to payment",
+      xsDonate: "Support the MSA", xsDonateSub: "A small donation with your order", xsAdded: "Added",
       donTitle: "Support the MSA", donText: "Your donation supports MSA events and services for Muslim students on campus. Give any amount, with or without merch.",
       donOther: "Other amount", donBtn: "Donate {amt}", donPick: "Choose an amount", donName: "Donation to the MSA", donSub: "Thank you for your support",
-      donAdded: "Donation added to your cart", donMin: "Minimum $2", donThanksTitle: "Thank you for your donation.", donThanksText: "May Allah reward you. Your gift helps the MSA serve students all year.",
+      donAdded: "Donation added to your cart", donMin: "Minimum $1", donThanksTitle: "Thank you for your donation.", donThanksText: "May Allah reward you. Your gift helps the MSA serve students all year.",
       thanksName: "Thank you, {name}.", thanksPlain: "Thank you.", confirmedLine: "Your order is confirmed.",
       receiptSent: "Receipt {n} was sent to {email}.", receiptSquare: "Your Square receipt is on its way by email.",
       pickupStep: "Last step", pickupTitle: "Last step: book your pickup time", pickupWhere: "Pick up your order at UCU, Terminus. Just give the name on your order.",
@@ -124,9 +126,11 @@
       seenTitle: "Vu sur le campus", seenMore: "Voir plus de photos", seenLess: "Voir moins de photos", seenOn: "Porté sur le campus", photoOf: "Photo {i} sur {n}", video: "Vidéo",
       seenText: "De vraies photos de notre shooting. Pas de filtres, pas de mannequins, juste les frères qui portent la merch.",
       orderTitle: "Commande confirmée",
+      xsTitle: "Un petit extra ?", xsText: "Tu veux ajouter un de ces extras avant de payer ?", xsAdd: "Ajouter", xsContinue: "Non merci, passer au paiement",
+      xsDonate: "Soutiens la MSA", xsDonateSub: "Un petit don avec ta commande", xsAdded: "Ajouté",
       donTitle: "Soutiens la MSA", donText: "Ton don soutient les activités et les services de la MSA pour les étudiants musulmans du campus. Donne le montant que tu veux, avec ou sans merch.",
       donOther: "Autre montant", donBtn: "Donner {amt}", donPick: "Choisis un montant", donName: "Don à la MSA", donSub: "Merci pour ton soutien",
-      donAdded: "Don ajouté au panier", donMin: "Minimum 2 $", donThanksTitle: "Merci pour ton don.", donThanksText: "Qu'Allah te récompense. Ton don aide la MSA à servir les étudiants toute l'année.",
+      donAdded: "Don ajouté au panier", donMin: "Minimum 1 $", donThanksTitle: "Merci pour ton don.", donThanksText: "Qu'Allah te récompense. Ton don aide la MSA à servir les étudiants toute l'année.",
       thanksName: "Merci, {name}.", thanksPlain: "Merci.", confirmedLine: "Ta commande est confirmée.",
       receiptSent: "Le reçu {n} a été envoyé à {email}.", receiptSquare: "Ton reçu Square arrive par courriel.",
       pickupStep: "Dernière étape", pickupTitle: "Dernière étape : réserve ton heure de ramassage", pickupWhere: "Récupère ta commande au UCU, Terminus. Donne simplement le nom de ta commande.",
@@ -380,24 +384,24 @@
     });
   }
 
-  const DON_AMOUNTS = [1000, 2500, 5000, 10000];
+  const DON_AMOUNTS = [1000, 2000, 5000, 10000];
   const donateHTML = (page = false) => `
       <section class="donate ${page ? "donate-page" : ""}" id="donate">
         <div class="wrap donate-inner">
           <div class="donate-copy">
+            <img class="donate-logo" src="${asset("img/logo-green.png")}" alt="UOMSA" width="427" height="132" loading="lazy">
             ${page ? `<h1>${t("donTitle")}</h1>` : `<h2>${t("donTitle")}</h2>`}
             <p>${t("donText")}</p>
           </div>
           <form class="donate-form" novalidate>
-            <p class="option-label">${t("donPick")}</p>
             <div class="don-amounts">
               ${DON_AMOUNTS.map((a, i) => `<button type="button" class="don-amt ${i === 1 ? "is-active" : ""}" data-amt="${a}">${money(a).replace(/[.,]00(?=\D|$)/, "")}</button>`).join("")}
             </div>
-            <label class="don-other"><span>${t("donOther")}</span>
-              <span class="don-input"><span aria-hidden="true">$</span><input name="other" inputmode="decimal" autocomplete="off" placeholder="20"></span>
-            </label>
+            <div class="don-row">
+              <label class="don-input"><span aria-hidden="true">$</span><input name="other" inputmode="decimal" autocomplete="off" placeholder="${t("donOther")}" aria-label="${t("donOther")}"></label>
+              <button type="submit" class="btn btn-dark don-btn"></button>
+            </div>
             <p class="size-error don-error" hidden>${t("donMin")}</p>
-            <button type="submit" class="btn btn-light btn-block don-btn"></button>
           </form>
         </div>
       </section>`;
@@ -416,13 +420,13 @@
       other.value = other.value.replace(/[^\d.,]/g, "").slice(0, 7);
       const v = Math.round(parseFloat(other.value.replace(",", ".")) * 100);
       $$(".don-amt", form).forEach((x) => x.classList.remove("is-active"));
-      if (v >= 200) { amount = Math.min(v, 500000); err.hidden = true; show(); }
+      if (v >= 100) { amount = Math.min(v, 500000); err.hidden = true; show(); }
     });
     form.addEventListener("submit", (e) => {
       e.preventDefault();
       if (other.value) {
         const v = Math.round(parseFloat(other.value.replace(",", ".")) * 100);
-        if (!(v >= 200)) { err.hidden = false; other.focus(); return; }
+        if (!(v >= 100)) { err.hidden = false; other.focus(); return; }
         amount = Math.min(v, 500000);
       }
       addDonation(amount);
@@ -467,7 +471,6 @@
 
       ${seenHTML(SEEN, t("seenTitle"), t("seenText"), "seen-home")}
 
-      ${MODE === "checkout" ? donateHTML() : ""}
 
       <section class="request" id="request">
         <details class="wrap request-box">
@@ -487,6 +490,8 @@
         <div><svg class="info-icon" viewBox="0 0 24 24" width="26" height="26" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5.5" width="18" height="13" rx="1.5"/><path d="M3 9.5h18M7 14.5h4"/></svg><h3>${t("info2t")}</h3><p>${t("info2")}</p></div>
         <div><svg class="info-icon" viewBox="0 0 24 24" width="26" height="26" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20s-7.5-4.4-7.5-10A4.3 4.3 0 0 1 12 7.4 4.3 4.3 0 0 1 19.5 10c0 5.6-7.5 10-7.5 10z"/></svg><h3>${t("info3t")}</h3><p>${t("info3")}</p></div>
       </section>
+
+      ${MODE === "checkout" ? donateHTML() : ""}
 `;
 
     bindRequestForms($("#request"));
@@ -685,11 +690,11 @@
   const DON = "donation";
   const isDon = (l) => l.id === DON;
   const lineUnit = (l) => (isDon(l) ? l.amount || l.price || 0 : l.price ?? byId(l.id)?.price ?? 0);
-  const lineThumb = (l) => (isDon(l) ? `<span class="don-thumb" aria-hidden="true"><img src="${asset("favicon.svg")}" alt=""></span>` : `<img src="${sm(byId(l.id).images[0])}" alt="">`);
+  const lineThumb = (l) => (isDon(l) ? `<span class="don-thumb" aria-hidden="true"><img src="${asset("img/logo-green.png")}" alt=""></span>` : `<img src="${sm(byId(l.id).images[0])}" alt="">`);
   const lineName = (l) => (isDon(l) ? t("donName") : groupOf(byId(l.id)).name[lang]);
   const lineSub = (l, withQty) => (isDon(l) ? t("donSub")
     : `${byId(l.id).color[lang]}${l.size && l.size !== "one" ? `, ${l.size}` : ""}${withQty && (withQty === "always" || l.qty > 1) ? `, ${t("qty")} ${l.qty}` : ""}`);
-  const validLine = (l) => (isDon(l) ? Number.isInteger(l.amount) && l.amount >= 200 : !!byId(l.id));
+  const validLine = (l) => (isDon(l) ? Number.isInteger(l.amount) && l.amount >= 100 : !!byId(l.id));
   const sumLine = (l, withQty = "always") => `<li class="sum-line">${lineThumb(l)}
       <div><p class="sum-name">${esc(lineName(l))}</p><p class="muted">${esc(lineSub(l, withQty))}</p></div>
       <p class="sum-price">${money(lineUnit(l) * l.qty)}</p></li>`;
@@ -828,6 +833,7 @@
     } else if (h === "#/checkout") {
       if (MODE !== "checkout" || !cart.length) { location.hash = "#/"; return; }
       renderCheckout();
+      setTimeout(maybeCrossSell, 350);
     } else if (h === "#/reserved") {
       renderReserved();
     } else if (h.startsWith("#/reserve")) {
@@ -1069,6 +1075,54 @@
       if (kind === "gp") $("#walletButtons").addEventListener("click", (e) => { if (!e.target.closest(".apple-pay-btn")) { e.preventDefault(); pay(m); } });
       if (kind === "ap") btn.addEventListener("click", (e) => { e.preventDefault(); pay(m); });
     }
+  }
+
+  /* ---------- cross-sell before paying (once per visit) ---------- */
+  function maybeCrossSell() {
+    if (sstore.get("uomsa_xs") || !cart.some((l) => !isDon(l))) return;
+    const tote = byId("tote");
+    const offerTote = tote && !cart.some((l) => l.id === "tote") && stockOf(tote, null) > 0;
+    const offerDon = !cart.some(isDon);
+    if (!offerTote && !offerDon) return;
+    sstore.set("uomsa_xs", 1);
+    const box = document.createElement("div");
+    box.className = "xs";
+    box.innerHTML = `
+      <div class="xs-scrim" data-xs-close></div>
+      <div class="xs-panel" role="dialog" aria-modal="true" aria-labelledby="xsTitle">
+        <h2 id="xsTitle">${t("xsTitle")}</h2>
+        <p class="muted">${t("xsText")}</p>
+        ${offerTote ? `<div class="xs-row">
+          <img src="${sm(tote.images[0])}" alt="">
+          <div><p class="sum-name">${esc(groupOf(tote).name[lang])}</p><p class="muted">${tote.compareAt ? `<s>${money(tote.compareAt)}</s> ` : ""}${money(tote.price)}</p></div>
+          <button type="button" class="btn btn-outline xs-add" data-xs="tote">${t("xsAdd")}</button>
+        </div>` : ""}
+        ${offerDon ? `<div class="xs-row">
+          <span class="don-thumb"><img src="${asset("img/logo-green.png")}" alt=""></span>
+          <div><p class="sum-name">${t("xsDonate")}</p><p class="muted">${t("xsDonateSub")}</p></div>
+          <div class="xs-don">${[500, 1000].map((a) => `<button type="button" class="btn btn-outline xs-add" data-xs-don="${a}">+${money(a).replace(/[.,]00(?=\D|$)/, "")}</button>`).join("")}</div>
+        </div>` : ""}
+        <button type="button" class="btn btn-dark btn-block" data-xs-close>${t("xsContinue")}</button>
+      </div>`;
+    document.body.appendChild(box);
+    document.body.classList.add("no-scroll");
+    requestAnimationFrame(() => box.classList.add("is-open"));
+    let changed = false;
+    const close = () => {
+      box.classList.remove("is-open");
+      document.body.classList.remove("no-scroll");
+      setTimeout(() => box.remove(), 200);
+      if (changed) route(true);
+    };
+    const done = (b) => { b.disabled = true; b.textContent = t("xsAdded"); changed = true; };
+    box.querySelectorAll("[data-xs-close]").forEach((b) => b.addEventListener("click", close));
+    box.querySelector("[data-xs]")?.addEventListener("click", (e) => { if (addToCart("tote", "one", true)) done(e.currentTarget); });
+    box.querySelectorAll("[data-xs-don]").forEach((b) => b.addEventListener("click", () => {
+      addDonation(+b.dataset.xsDon);
+      box.querySelectorAll("[data-xs-don]").forEach((x) => { x.disabled = true; });
+      done(b);
+    }));
+    document.addEventListener("keydown", function esc(e) { if (e.key === "Escape") { close(); document.removeEventListener("keydown", esc); } });
   }
 
   async function loadConfig() {

@@ -29,13 +29,13 @@ export async function onRequestPost({ request, env }) {
   if (buyer.phone && !/^\d{10}$/.test(buyer.phone)) return json({ ok: false, error: "phone" }, 400);
   if (typeof b?.sourceId !== "string" || !b.sourceId) return json({ ok: false, error: "card" }, 400);
 
-  // merge lines (a donation is a free amount, between $2 and $5,000)
+  // merge lines (a donation is a free amount, between $1 and $5,000)
   const want = new Map();
   let donation = 0;
   for (const it of (Array.isArray(b.items) ? b.items : []).slice(0, 20)) {
     if (it?.id === "donation") {
       const a = parseInt(it.amount, 10);
-      if (!(a >= 200 && a <= 500000)) return json({ ok: false, error: "donation_amount" }, 400);
+      if (!(a >= 100 && a <= 500000)) return json({ ok: false, error: "donation_amount" }, 400);
       donation = a; continue;
     }
     const id = String(it?.id || ""), size = String(it?.size || "one");
