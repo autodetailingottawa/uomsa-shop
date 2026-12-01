@@ -11,10 +11,13 @@ const CONFIG = {
   stockEndpoint: "/api/stock",
   pickupUrl: "https://calendly.com/uomsa-marketing/30min", // pickup booking page shown after payment
   currency: "CAD",
+  showCounts: false, // set automatically to true when live stock from Square is available
   lowStock: 3, // show the count in red at or below this number
 };
 
 /* Each product has its Square payment link ("link") and a backup stock per size ("stock").
+   Backup = sizes offered on the Square links (Dec 1, 2026). 1 = available, 0 = sold out.
+   CONFIG.showCounts = false hides the numbers until the live Square stock is connected.
    On the live site the stock comes from Square automatically; these numbers are only
    used if Square can't be reached. */
 
@@ -23,10 +26,10 @@ const PRODUCTS = [
     id: "hoodie-green",
     link: "https://square.link/u/RHpXLcy2",
     hover: "img/people-green-front.webp",
-    stock: { L: 7, XL: 3, XXXL: 1 },
+    stock: { M: 1, L: 1, XL: 1, XXL: 1 },
     group: "hoodie",
     category: "hoodies",
-    price: 4499,
+    price: 4500,
     color: { en: "Forest green", fr: "Vert forêt" },
     swatch: "#1f3a2b",
     images: [
@@ -42,10 +45,10 @@ const PRODUCTS = [
     id: "hoodie-beige",
     link: "https://square.link/u/rvlPgOax",
     hover: "img/people-beige-back.webp",
-    stock: { L: 5, XL: 4 },
+    stock: { M: 1, L: 1, XL: 1, XXXL: 1 },
     group: "hoodie",
     category: "hoodies",
-    price: 4499,
+    price: 4500,
     color: { en: "Sand", fr: "Sable" },
     swatch: "#eadfcb",
     images: [
@@ -63,10 +66,10 @@ const PRODUCTS = [
     id: "qz-green",
     link: "https://square.link/u/ED3hIA1G",
     hover: "img/people-qz-green.webp",
-    stock: { M: 3, L: 10, XL: 4, XXL: 1 },
+    stock: { M: 0, L: 1, XL: 1, XXL: 1 },
     group: "quarterzip",
     category: "quarterzips",
-    price: 3999,
+    price: 4000,
     color: { en: "Forest green", fr: "Vert forêt" },
     swatch: "#1f3a2b",
     images: [
@@ -80,10 +83,10 @@ const PRODUCTS = [
     id: "qz-black",
     link: "https://square.link/u/lICYF41B",
     hover: "img/people-qz-black.webp",
-    stock: { M: 2, L: 11, XL: 3 },
+    stock: { M: 1, L: 1, XL: 1, XXL: 1 },
     group: "quarterzip",
     category: "quarterzips",
-    price: 3999,
+    price: 4000,
     color: { en: "Black", fr: "Noir" },
     swatch: "#141414",
     images: [

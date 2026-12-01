@@ -17,7 +17,7 @@
       info2t: "Pay in seconds", info2: "Apple Pay, Google Pay or card, through Square.",
       info3t: "Supports the MSA", info3: "Every purchase funds initiatives for students.",
       colour: "Colour", size: "Size", chooseSize: "Choose a size",
-      addToBag: "Add to cart", buyNow: "Buy now", buyOn: "Buy now", sizeOnSquare: "You choose your size on the secure Square page.", stockBySize: "Stock by size", yourItem: "Your item", receiptNote: "Your size and receipt are in the Square confirmation email.", added: "Added to your cart",
+      addToBag: "Add to cart", buyNow: "Buy now", buyOn: "Buy now", sizeOnSquare: "You choose your size on the secure Square page.", stockBySize: "Stock by size", sizesAvail: "Available sizes", inStock: "In stock", yourItem: "Your item", receiptNote: "Your size and receipt are in the Square confirmation email.", added: "Added to your cart",
       details: "Details", sizing: "Sizing", pickup: "Pickup & exchanges",
       sizingText: "Unisex sizing. Between two sizes? Take the larger one for a relaxed fit, or ask us at the MSA table before ordering.",
       pickupText: "Orders are picked up on campus. Right after paying, you get a link to book your pickup time. Wrong size? Exchanges are possible at pickup, as long as stock allows.",
@@ -75,7 +75,7 @@
       info2t: "Paiement en quelques secondes", info2: "Apple Pay, Google Pay ou carte, via Square.",
       info3t: "Soutient la MSA", info3: "Chaque achat finance des initiatives pour les étudiants.",
       colour: "Couleur", size: "Taille", chooseSize: "Choisis une taille",
-      addToBag: "Ajouter au panier", buyNow: "Acheter maintenant", buyOn: "Acheter", sizeOnSquare: "Tu choisis ta taille sur la page sécurisée de Square.", stockBySize: "Stock par taille", yourItem: "Ton article", receiptNote: "Ta taille et ton reçu sont dans le courriel de confirmation de Square.", added: "Ajouté au panier",
+      addToBag: "Ajouter au panier", buyNow: "Acheter maintenant", buyOn: "Acheter", sizeOnSquare: "Tu choisis ta taille sur la page sécurisée de Square.", stockBySize: "Stock par taille", sizesAvail: "Tailles disponibles", inStock: "En stock", yourItem: "Ton article", receiptNote: "Ta taille et ton reçu sont dans le courriel de confirmation de Square.", added: "Ajouté au panier",
       details: "Détails", sizing: "Tailles", pickup: "Ramassage et échanges",
       sizingText: "Tailles unisexes. Entre deux tailles ? Prends la plus grande pour un look plus ample, ou demande-nous à la table de la MSA avant de commander.",
       pickupText: "Les commandes se ramassent sur le campus. Juste après le paiement, tu reçois un lien pour réserver ton heure de ramassage. Mauvaise taille ? Échange possible au ramassage, selon le stock.",
@@ -441,17 +441,17 @@
 
           ${sized ? `
             <div class="option">
-              <p class="option-label">${t("stockBySize")}</p>
+              <p class="option-label">${CONFIG.showCounts ? t("stockBySize") : t("sizesAvail")}</p>
               <div class="sizes">
                 ${sizesOf(p).map((s) => {
                   const n = stockOf(p, s);
-                  const note = n ? leftLabel(n) : t("soldOut");
-                  return `<div class="size ${n ? "" : "is-out"} ${n && n <= CONFIG.lowStock ? "is-low" : ""}"><span class="size-name">${s}</span><span class="size-left">${note}</span></div>`;
+                  const note = n ? (CONFIG.showCounts ? leftLabel(n) : t("inStock")) : t("soldOut");
+                  return `<div class="size ${n ? "" : "is-out"} ${CONFIG.showCounts && n && n <= CONFIG.lowStock ? "is-low" : ""}"><span class="size-name">${s}</span><span class="size-left">${note}</span></div>`;
                 }).join("")}
               </div>
             </div>` : ""}
 
-          <p class="stock-note" id="stockNote">${sized ? "" : leftLabel(stockOf(p))}</p>
+          <p class="stock-note" id="stockNote">${sized || !CONFIG.showCounts ? "" : leftLabel(stockOf(p))}</p>
 
           <div class="actions" id="actions">
             ${soldOut ? `<button type="button" class="btn btn-dark btn-block" disabled>${t("soldOut")}</button>`
@@ -672,6 +672,7 @@
       const res = await fetch(CONFIG.stockEndpoint, { headers: { Accept: "application/json" } });
       const data = await res.json();
       if (!data.live || !data.stock) return;
+      CONFIG.showCounts = true;
       for (const p of PRODUCTS) {
         const live = data.stock[p.id];
         if (!live || !Object.keys(live).length) continue;
