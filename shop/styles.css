@@ -217,7 +217,7 @@ details li + li { margin-top: 4px; }
 .site-footer { background: var(--green-deep); color: var(--sand); padding-top: 56px; }
 .site-footer .muted { color: rgba(239,231,216,.65); }
 .footer-inner { display: flex; justify-content: space-between; align-items: flex-end; gap: 32px; flex-wrap: wrap; padding-bottom: 32px; }
-.footer-logo { height: 52px; width: auto; margin-bottom: 14px; }
+.footer-logo { height: 34px; width: auto; margin-bottom: 14px; }
 .footer-label { font-size: 13px; color: rgba(239,231,216,.65); margin-bottom: 12px; }
 .socials { display: flex; gap: 10px; }
 .socials a { display: grid; place-items: center; width: 44px; height: 44px; border: 1px solid rgba(239,231,216,.25); color: var(--sand); transition: background .2s, color .2s, border-color .2s; }
@@ -318,7 +318,7 @@ details li + li { margin-top: 4px; }
   body { font-size: 15px; }
   .announce { font-size: 12px; padding: 8px 12px; }
   .header-inner { height: 58px; }
-  .brand-logo { height: 28px; }
+  .brand-logo, .footer-logo, .donate-logo { height: 28px; }
   .brand-sub { display: none; }
   .shop { padding-top: 32px; }
   .shop-head { flex-direction: column; align-items: stretch; gap: 16px; margin-bottom: 20px; }
@@ -513,7 +513,7 @@ button.size:disabled { cursor: not-allowed; }
 /* ---------- donation ---------- */
 .donate { background: var(--sand-soft); border-top: 1px solid var(--line); padding: clamp(40px, 6vw, 64px) 0; }
 .donate-inner { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: clamp(24px, 5vw, 64px); align-items: center; }
-.donate-logo { width: 108px; height: auto; display: block; margin-bottom: 18px; }
+.donate-logo { height: 34px; width: auto; display: block; margin-bottom: 18px; }
 .donate-copy h2, .donate-copy h1 { font-size: clamp(26px, 2.6vw, 34px); color: var(--green); margin-bottom: 8px; line-height: 1.15; }
 .donate-copy p { color: #3b3a36; max-width: 46ch; }
 .don-amounts { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px; }
