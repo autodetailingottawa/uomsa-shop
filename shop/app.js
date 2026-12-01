@@ -47,6 +47,12 @@
       seenTitle: "Seen on campus", seenMore: "See more photos", seenLess: "Show fewer photos", seenOn: "Worn on campus", photoOf: "Photo {i} of {n}", video: "Video",
       seenText: "Real photos from our shoot. No filters, no models, just the brothers wearing the merch.",
       orderTitle: "Order confirmed",
+      thanksName: "Thank you, {name}.", thanksPlain: "Thank you.", confirmedLine: "Your order is confirmed.",
+      receiptSent: "Receipt {n} was sent to {email}.", receiptSquare: "Your Square receipt is on its way by email.",
+      pickupStep: "Last step", pickupTitle: "Last step: book your pickup time", pickupWhere: "Pick up your order at UCU, Terminus. Just give the name on your order.",
+      pickupTime: "Takes 30 seconds. Pick any time that works for you.",
+      exchangeTitle: "Wrong size?", exchangeText: "We can exchange it at pickup if we still have your size.", questionsTitle: "Questions?", questionsText: "Write to us at info@uomsa.ca or send us a DM on Instagram.",
+      wearTitle: "Wear it, tag us", wearText: "Post a photo in your merch and tag the MSA. We share our favourites.",
       orderIntro: "Jazakum Allahu khayran for supporting the MSA. Your Square receipt is on its way by email.",
       orderNo: "Order", orderItems: "Your items", total: "Total",
       nextTitle: "What happens next",
@@ -115,6 +121,12 @@
       seenTitle: "Vu sur le campus", seenMore: "Voir plus de photos", seenLess: "Voir moins de photos", seenOn: "Porté sur le campus", photoOf: "Photo {i} sur {n}", video: "Vidéo",
       seenText: "De vraies photos de notre shooting. Pas de filtres, pas de mannequins, juste les frères qui portent la merch.",
       orderTitle: "Commande confirmée",
+      thanksName: "Merci, {name}.", thanksPlain: "Merci.", confirmedLine: "Ta commande est confirmée.",
+      receiptSent: "Le reçu {n} a été envoyé à {email}.", receiptSquare: "Ton reçu Square arrive par courriel.",
+      pickupStep: "Dernière étape", pickupTitle: "Dernière étape : réserve ton heure de ramassage", pickupWhere: "Récupère ta commande au UCU, Terminus. Donne simplement le nom de ta commande.",
+      pickupTime: "Ça prend 30 secondes. Choisis l'heure qui te convient.",
+      exchangeTitle: "Mauvaise taille ?", exchangeText: "On peut l\u2019échanger au ramassage s\u2019il reste ta taille.", questionsTitle: "Des questions ?", questionsText: "Écris-nous à info@uomsa.ca ou envoie-nous un DM sur Instagram.",
+      wearTitle: "Porte-le, identifie-nous", wearText: "Publie une photo avec ta merch et identifie la MSA. On partage nos préférées.",
       orderIntro: "Jazakum Allahu khayran de soutenir la MSA. Ton reçu Square arrive par courriel.",
       orderNo: "Commande", orderItems: "Tes articles", total: "Total",
       nextTitle: "La suite",
@@ -609,60 +621,61 @@
     </li>`;
   };
 
-  function renderThanks(params) {
-    const last = sstore.get("uomsa_last_order");
-    if (last?.items?.length) return renderPaidThanks(last);
-    const p = last && byId(last.id);
+  function renderThanks() {
+    const last = sstore.get("uomsa_last_order") || {};
+    // paid on the site: full order; paid through a Square link: the item they clicked
+    const items = last.items?.length ? last.items : (last.id && byId(last.id) ? [{ id: last.id, qty: 1, price: byId(last.id).price }] : []);
+    const total = last.total ?? items.reduce((n, l) => n + (l.price ?? byId(l.id).price) * l.qty, 0);
+    const first = (last.buyer?.name || "").split(/\s+/)[0];
+    const receipt = last.receiptNumber
+      ? t("receiptSent").replace("{n}", esc(last.receiptNumber)).replace("{email}", `<strong>${esc(last.buyer?.email || "")}</strong>`)
+      : t("receiptSquare");
+    const photos = SEEN.slice(0, 3);
     $("#view").innerHTML = `
-      <section class="wrap thanks">
-        <div class="thanks-main">
-          <h1>${t("orderTitle")}</h1>
-          <p class="thanks-intro">${t("orderIntro")}</p>
-          <h2>${t("nextTitle")}</h2>
-          <ol class="steps">
-            <li><span>1</span><div><p>${t("next1")}</p><a class="btn btn-dark" href="${CONFIG.pickupUrl}" target="_blank" rel="noopener">${t("schedulePickup")}</a></div></li>
-            <li><span>2</span><div><p>${t("next2")}</p></div></li>
-            <li><span>3</span><div><p>${t("next3")}</p></div></li>
-          </ol>
-        </div>
-        ${p ? `
-        <aside class="summary">
-          <h2>${t("yourItem")}</h2>
-          <ul><li class="sum-line">
-            <img src="${sm(p.images[0])}" alt="">
-            <div><p class="sum-name">${esc(groupOf(p).name[lang])}</p><p class="muted">${esc(p.color[lang])}</p></div>
-            <p class="sum-price">${money(p.price)}</p>
-          </li></ul>
-          <p class="muted small">${t("receiptNote")} ${t("taxNote")}</p>
-        </aside>` : ""}
-      </section>`;
-  }
+      <section class="wrap thanks2">
+        <header class="ty-head">
+          <svg class="ty-check" viewBox="0 0 48 48" aria-hidden="true"><circle cx="24" cy="24" r="23" fill="none" stroke="currentColor" stroke-width="2"/><path d="M14 24.5l7 7 13-14" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg>
+          <h1>${first ? t("thanksName").replace("{name}", esc(first)) : t("thanksPlain")}</h1>
+          <p class="ty-sub">${t("confirmedLine")} ${receipt}${last.receiptUrl ? ` <a class="text-link" href="${esc(last.receiptUrl)}" target="_blank" rel="noopener">${t("viewReceipt")}</a>` : ""}</p>
+        </header>
 
-  function renderPaidThanks(o) {
-    $("#view").innerHTML = `
-      <section class="wrap thanks">
-        <div class="thanks-main">
-          <h1>${t("orderTitle")}</h1>
-          <p class="thanks-intro">${t("orderIntro")}</p>
-          ${o.receiptNumber ? `<p class="muted small">${t("orderNum")} ${esc(o.receiptNumber)}${o.receiptUrl ? `. <a class="text-link" href="${esc(o.receiptUrl)}" target="_blank" rel="noopener">${t("viewReceipt")}</a>` : ""}</p>` : ""}
-          <h2>${t("nextTitle")}</h2>
-          <ol class="steps">
-            <li><span>1</span><div><p>${t("next1")}</p><a class="btn btn-dark" href="${CONFIG.pickupUrl}" target="_blank" rel="noopener">${t("schedulePickup")}</a></div></li>
-            <li><span>2</span><div><p>${t("next2")}</p></div></li>
-            <li><span>3</span><div><p>${t("next3")}</p></div></li>
-          </ol>
+        <div class="ty-grid">
+          <div class="ty-pickup">
+            <h2>${t("pickupTitle")}</h2>
+            <p>${t("pickupWhere")}</p>
+            <a class="btn btn-dark ty-cta" href="${CONFIG.pickupUrl}" target="_blank" rel="noopener">${t("schedulePickup")}</a>
+            <p class="ty-small">${t("pickupTime")}</p>
+          </div>
+
+          ${items.length ? `
+          <aside class="ty-order">
+            <h2>${t("orderItems")}</h2>
+            <ul>${items.map((l) => {
+              const p = byId(l.id); if (!p) return "";
+              return `<li class="sum-line"><img src="${sm(p.images[0])}" alt="">
+                <div><p class="sum-name">${esc(groupOf(p).name[lang])}</p><p class="muted">${esc(p.color[lang])}${l.size && l.size !== "one" ? `, ${l.size}` : ""}${l.qty > 1 ? `, ${t("qty")} ${l.qty}` : ""}</p></div>
+                <p class="sum-price">${money((l.price ?? p.price) * l.qty)}</p></li>`;
+            }).join("")}</ul>
+            <div class="subtotal"><span>${t("total")}</span><span>${money(total)}</span></div>
+            <p class="muted small">${t("taxNote")}</p>
+          </aside>` : ""}
         </div>
-        <aside class="summary">
-          <h2>${t("orderItems")}</h2>
-          <ul>${o.items.map((l) => {
-            const p = byId(l.id); if (!p) return "";
-            return `<li class="sum-line"><img src="${sm(p.images[0])}" alt="">
-              <div><p class="sum-name">${esc(groupOf(p).name[lang])}</p><p class="muted">${esc(p.color[lang])}${l.size && l.size !== "one" ? `, ${l.size}` : ""}, ${t("qty")} ${l.qty}</p></div>
-              <p class="sum-price">${money((l.price ?? p.price) * l.qty)}</p></li>`;
-          }).join("")}</ul>
-          <div class="subtotal"><span>${t("total")}</span><span>${money(o.total)}</span></div>
-          <p class="muted small">${t("taxNote")}</p>
-        </aside>
+
+        <div class="ty-info">
+          <div><h3>${t("exchangeTitle")}</h3><p>${t("exchangeText")}</p></div>
+          <div><h3>${t("questionsTitle")}</h3><p>${t("questionsText")}</p></div>
+        </div>
+
+        <div class="ty-wear">
+          <div class="ty-wear-text">
+            <h2>${t("wearTitle")}</h2>
+            <p>${t("wearText")}</p>
+            <a class="btn btn-outline" href="https://www.instagram.com/uomsa.aemuo/" target="_blank" rel="noopener">@uomsa.aemuo</a>
+          </div>
+          <div class="ty-wear-photos">${photos.map((src) => `<img src="${sm(src)}" alt="" loading="lazy">`).join("")}</div>
+        </div>
+
+        <p class="ty-back"><a class="text-link" href="#/">${t("keepShoppingBtn")}</a></p>
       </section>`;
   }
 
@@ -933,7 +946,7 @@
           body: JSON.stringify({ items: cart.map(({ id, size, qty }) => ({ id, size, qty })), sourceId: r.token, verificationToken, buyer: b, idempotencyKey: key }) });
         const out = await res.json().catch(() => ({}));
         if (out.ok) {
-          sstore.set("uomsa_last_order", { ...out, at: Date.now() });
+          sstore.set("uomsa_last_order", { ...out, buyer: { name: b.name, email: b.email }, at: Date.now() });
           cart = []; saveCart();
           location.hash = "#/thanks";
           return;
