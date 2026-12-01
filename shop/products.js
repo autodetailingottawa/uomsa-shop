@@ -29,7 +29,7 @@ const PRODUCTS = [
     stock: { M: 1, L: 1, XL: 1, XXL: 1 },
     group: "hoodie",
     category: "hoodies",
-    price: 4500,
+    price: 4499,
     color: { en: "Forest green", fr: "Vert forêt" },
     swatch: "#1f3a2b",
     images: [
@@ -48,7 +48,7 @@ const PRODUCTS = [
     stock: { M: 1, L: 1, XL: 1, XXXL: 1 },
     group: "hoodie",
     category: "hoodies",
-    price: 4500,
+    price: 4499,
     color: { en: "Sand", fr: "Sable" },
     swatch: "#eadfcb",
     images: [
@@ -69,7 +69,7 @@ const PRODUCTS = [
     stock: { M: 0, L: 1, XL: 1, XXL: 1 },
     group: "quarterzip",
     category: "quarterzips",
-    price: 4000,
+    price: 3999,
     color: { en: "Forest green", fr: "Vert forêt" },
     swatch: "#1f3a2b",
     images: [
@@ -86,7 +86,7 @@ const PRODUCTS = [
     stock: { M: 1, L: 1, XL: 1, XXL: 1 },
     group: "quarterzip",
     category: "quarterzips",
-    price: 4000,
+    price: 3999,
     color: { en: "Black", fr: "Noir" },
     swatch: "#141414",
     images: [

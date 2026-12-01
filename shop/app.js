@@ -900,6 +900,7 @@
     try {
       await loadSquareSdk();
       sqPayments = sqPayments || window.Square.payments(SQ.appId, SQ.locationId);
+      try { await sqPayments.setLocale(lang === "fr" ? "fr-CA" : "en-US"); } catch (e) { console.warn("locale", e); }
       const cardStyle = {
           input: { fontSize: "16px", color: "#141414" },
           "input::placeholder": { color: "#a9a69f" },
@@ -910,6 +911,7 @@
       try { card = await sqPayments.card({ style: cardStyle }); }
       catch (e) { console.warn("card style", e); card = await sqPayments.card(); }
       await card.attach("#cardContainer");
+      cleanup = () => { try { card.destroy(); } catch {} };
       payBtn.disabled = false;
     } catch (e) { console.error(e); showErr(t("errLoad")); return; }
 
@@ -991,14 +993,18 @@
       const res = await fetch(CONFIG.stockEndpoint, { headers: { Accept: "application/json" } });
       const data = await res.json();
       if (!data.live || !data.stock) return;
+      const changed = PRODUCTS.some((p) => Number.isInteger(data.prices?.[p.id]) && data.prices[p.id] !== p.price);
       CONFIG.showCounts = true;
       for (const p of PRODUCTS) {
+        const price = data.prices?.[p.id];
+        if (Number.isInteger(price) && price > 0) p.price = price;
         const live = data.stock[p.id];
         if (!live || !Object.keys(live).length) continue;
         p.stock = Object.fromEntries(Object.entries(live).sort((a, b) => SIZE_ORDER.indexOf(a[0]) - SIZE_ORDER.indexOf(b[0])));
       }
       const h = location.hash || "#/";
-      if ((h === "#/" || h.startsWith("#/product") || h === "#shop") && $("#lightbox").hidden) route(true);
+      if ((h === "#/" || h.startsWith("#/product") || h === "#shop" || (h === "#/checkout" && changed)) && $("#lightbox").hidden) route(true);
+      renderCart();
     } catch { /* keep backup numbers */ }
   }
 
