@@ -1100,7 +1100,7 @@
         ${offerDon ? `<div class="xs-row">
           <span class="don-thumb"><img src="${asset("img/logo-green.png")}" alt=""></span>
           <div><p class="sum-name">${t("xsDonate")}</p><p class="muted">${t("xsDonateSub")}</p></div>
-          <div class="xs-don">${[500, 1000].map((a) => `<button type="button" class="btn btn-outline xs-add" data-xs-don="${a}">+${money(a).replace(/[.,]00(?=\D|$)/, "")}</button>`).join("")}</div>
+          <div class="xs-don">${DON_AMOUNTS.map((a) => `<button type="button" class="btn btn-outline xs-add" data-xs-don="${a}">+${money(a).replace(/[.,]00(?=\D|$)/, "")}</button>`).join("")}</div>
         </div>` : ""}
         <button type="button" class="btn btn-dark btn-block" data-xs-close>${t("xsContinue")}</button>
       </div>`;

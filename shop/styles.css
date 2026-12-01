@@ -548,11 +548,14 @@ button.size:disabled { cursor: not-allowed; }
 .xs-row > img { width: 64px; height: 80px; object-fit: cover; background: #f4f4f2; }
 .xs-row .muted s { margin-right: 4px; }
 .xs-add { min-height: 40px; height: 40px; padding: 0 16px; font-size: 14px; }
-.xs-don { display: flex; gap: 6px; }
+.xs-don { display: grid; grid-template-columns: repeat(4, auto); gap: 6px; }
+.xs-don .xs-add { padding: 0 10px; }
+.xs-row:has(.xs-don) { grid-template-columns: 64px minmax(0, 1fr); }
+.xs-row .xs-don { grid-column: 1 / -1; }
 @media (max-width: 420px) {
   .xs { align-items: end; padding: 0; }
   .xs-panel { width: 100%; padding-bottom: calc(24px + env(safe-area-inset-bottom)); }
-  .xs-row { grid-template-columns: 56px minmax(0, 1fr); }
+  .xs-row, .xs-row:has(.xs-don) { grid-template-columns: 56px minmax(0, 1fr); }
   .xs-row > img, .xs-row .don-thumb { width: 56px; height: 70px; }
   .xs-row > button, .xs-don { grid-column: 2; justify-self: start; }
 }
