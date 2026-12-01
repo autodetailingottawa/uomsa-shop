@@ -29,18 +29,24 @@ export async function onRequestPost({ request, env }) {
   if (buyer.phone && !/^\d{10}$/.test(buyer.phone)) return json({ ok: false, error: "phone" }, 400);
   if (typeof b?.sourceId !== "string" || !b.sourceId) return json({ ok: false, error: "card" }, 400);
 
-  // merge lines
+  // merge lines (a donation is a free amount, between $2 and $5,000)
   const want = new Map();
+  let donation = 0;
   for (const it of (Array.isArray(b.items) ? b.items : []).slice(0, 20)) {
+    if (it?.id === "donation") {
+      const a = parseInt(it.amount, 10);
+      if (!(a >= 200 && a <= 500000)) return json({ ok: false, error: "donation_amount" }, 400);
+      donation = a; continue;
+    }
     const id = String(it?.id || ""), size = String(it?.size || "one");
     const qty = Math.max(1, Math.min(10, parseInt(it?.qty, 10) || 1));
     const k = `${id}|${size}`;
     want.set(k, (want.get(k) || 0) + qty);
   }
-  if (!want.size) return json({ ok: false, error: "empty" }, 400);
+  if (!want.size && !donation) return json({ ok: false, error: "empty" }, 400);
 
   try {
-    const { byVar, byKey } = await loadCatalog(env);
+    const { byVar, byKey } = want.size ? await loadCatalog(env) : { byVar: {}, byKey: {} };
     const lines = [];
     for (const [k, qty] of want) {
       const vid = byKey[k];
@@ -49,7 +55,7 @@ export async function onRequestPost({ request, env }) {
     }
 
     // stock check
-    const counts = await loadCounts(env, lines.map((l) => l.vid), env.SQUARE_LOCATION_ID);
+    const counts = lines.length ? await loadCounts(env, lines.map((l) => l.vid), env.SQUARE_LOCATION_ID) : {};
     for (const l of lines) {
       const have = counts[l.vid] ?? (l.tracked ? 0 : Infinity);
       if (have < l.qty) return json({ ok: false, error: "out_of_stock", id: l.id, size: l.size, available: Number.isFinite(have) ? have : 0 }, 409);
@@ -66,12 +72,15 @@ export async function onRequestPost({ request, env }) {
         order: {
           location_id: env.SQUARE_LOCATION_ID,
           reference_id: "uomsa-web",
-          line_items: lines.map((l) => ({ catalog_object_id: l.vid, quantity: String(l.qty) })),
-          fulfillments: [{
+          line_items: [
+            ...lines.map((l) => ({ catalog_object_id: l.vid, quantity: String(l.qty) })),
+            ...(donation ? [{ name: "Donation to the MSA", quantity: "1", base_price_money: { amount: donation, currency: "CAD" } }] : []),
+          ],
+          ...(lines.length ? { fulfillments: [{
             type: "PICKUP",
             state: "PROPOSED",
             pickup_details: { recipient, schedule_type: "ASAP", note: "Pickup on campus. Buyer books a time on Calendly." },
-          }],
+          }] } : {}),
         },
       }),
     });
@@ -85,7 +94,7 @@ export async function onRequestPost({ request, env }) {
       location_id: env.SQUARE_LOCATION_ID,
       buyer_email_address: buyer.email,
       autocomplete: true,
-      note: `UOMSA web shop, ${buyer.name}`,
+      note: `UOMSA web ${lines.length ? "shop" : "donation"}, ${buyer.name}`,
     };
     if (typeof b.verificationToken === "string" && b.verificationToken) pay.verification_token = b.verificationToken;
     let payment;
@@ -104,7 +113,10 @@ export async function onRequestPost({ request, env }) {
       receiptUrl: payment.receipt_url || null,
       receiptNumber: payment.receipt_number || null,
       total: order.total_money?.amount,
-      items: lines.map((l) => ({ id: l.id, size: l.size, qty: l.qty, price: priceOf[l.vid] ?? l.price })),
+      items: [
+        ...lines.map((l) => ({ id: l.id, size: l.size, qty: l.qty, price: priceOf[l.vid] ?? l.price })),
+        ...(donation ? [{ id: "donation", size: "one", qty: 1, amount: donation, price: donation }] : []),
+      ],
     });
   } catch (err) {
     console.error("pay", err.message, JSON.stringify(err.errors || ""));

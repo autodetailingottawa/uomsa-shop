@@ -509,3 +509,31 @@ button.size:disabled { cursor: not-allowed; }
   .ty-info { grid-template-columns: 1fr; gap: 16px; }
   .ty-wear { margin-top: 40px; gap: 20px; }
 }
+
+/* ---------- donation ---------- */
+.donate { background: var(--green); color: #fff; padding: clamp(48px, 7vw, 88px) 0; margin-top: clamp(40px, 6vw, 72px); }
+.donate-inner { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: clamp(28px, 5vw, 72px); align-items: center; }
+.donate-copy h2, .donate-copy h1 { font-size: clamp(30px, 3.4vw, 44px); color: #fff; margin-bottom: 12px; line-height: 1.1; }
+.donate-copy p { color: rgba(255,255,255,.85); max-width: 46ch; font-size: 17px; }
+.donate .option-label { color: rgba(255,255,255,.75); }
+.don-amounts { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px; }
+.don-amt { height: 52px; border: 1px solid rgba(255,255,255,.35); background: transparent; color: #fff; font: 500 16px var(--sans); cursor: pointer; }
+.don-amt:hover { border-color: #fff; }
+.don-amt.is-active { background: var(--sand); border-color: var(--sand); color: var(--green-deep); }
+.don-other { display: block; margin-top: 14px; }
+.don-other > span:first-child { display: block; font-size: 13px; color: rgba(255,255,255,.75); margin-bottom: 6px; }
+.don-input { display: flex; align-items: center; border: 1px solid rgba(255,255,255,.35); height: 52px; padding: 0 14px; gap: 6px; }
+.don-input:focus-within { border-color: #fff; }
+.don-input input { flex: 1; background: transparent; border: 0; color: #fff; font: 16px var(--sans); outline: none; min-width: 0; }
+.don-input input::placeholder { color: rgba(255,255,255,.45); }
+.donate .don-error { color: #f3c6bd; }
+.btn-light { background: var(--sand); color: var(--green-deep); border-color: var(--sand); }
+.btn-light:hover { background: #fff; border-color: #fff; }
+.don-btn { margin-top: 16px; min-height: 54px; font-size: 16px; }
+.donate-page { margin-top: 0; min-height: 70vh; display: flex; align-items: center; }
+.donate-page .donate-inner { width: 100%; }
+.don-thumb { width: 64px; height: 80px; background: var(--sand-soft); display: grid; place-items: center; flex: none; }
+.don-thumb img { width: 34px; height: 34px; }
+.line .don-thumb { width: 100%; height: 104px; }
+.line .don-thumb img { width: 34px; height: 34px; object-fit: contain; background: none; }
+@media (max-width: 960px) { .donate-inner { grid-template-columns: minmax(0, 1fr); } }

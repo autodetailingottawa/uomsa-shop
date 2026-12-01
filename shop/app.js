@@ -47,6 +47,9 @@
       seenTitle: "Seen on campus", seenMore: "See more photos", seenLess: "Show fewer photos", seenOn: "Worn on campus", photoOf: "Photo {i} of {n}", video: "Video",
       seenText: "Real photos from our shoot. No filters, no models, just the brothers wearing the merch.",
       orderTitle: "Order confirmed",
+      donTitle: "Support the MSA", donText: "Your donation supports MSA events and services for Muslim students on campus. Give any amount, with or without merch.",
+      donOther: "Other amount", donBtn: "Donate {amt}", donPick: "Choose an amount", donName: "Donation to the MSA", donSub: "Thank you for your support",
+      donAdded: "Donation added to your cart", donMin: "Minimum $2", donThanksTitle: "Thank you for your donation.", donThanksText: "May Allah reward you. Your gift helps the MSA serve students all year.",
       thanksName: "Thank you, {name}.", thanksPlain: "Thank you.", confirmedLine: "Your order is confirmed.",
       receiptSent: "Receipt {n} was sent to {email}.", receiptSquare: "Your Square receipt is on its way by email.",
       pickupStep: "Last step", pickupTitle: "Last step: book your pickup time", pickupWhere: "Pick up your order at UCU, Terminus. Just give the name on your order.",
@@ -121,6 +124,9 @@
       seenTitle: "Vu sur le campus", seenMore: "Voir plus de photos", seenLess: "Voir moins de photos", seenOn: "Porté sur le campus", photoOf: "Photo {i} sur {n}", video: "Vidéo",
       seenText: "De vraies photos de notre shooting. Pas de filtres, pas de mannequins, juste les frères qui portent la merch.",
       orderTitle: "Commande confirmée",
+      donTitle: "Soutiens la MSA", donText: "Ton don soutient les activités et les services de la MSA pour les étudiants musulmans du campus. Donne le montant que tu veux, avec ou sans merch.",
+      donOther: "Autre montant", donBtn: "Donner {amt}", donPick: "Choisis un montant", donName: "Don à la MSA", donSub: "Merci pour ton soutien",
+      donAdded: "Don ajouté au panier", donMin: "Minimum 2 $", donThanksTitle: "Merci pour ton don.", donThanksText: "Qu'Allah te récompense. Ton don aide la MSA à servir les étudiants toute l'année.",
       thanksName: "Merci, {name}.", thanksPlain: "Merci.", confirmedLine: "Ta commande est confirmée.",
       receiptSent: "Le reçu {n} a été envoyé à {email}.", receiptSquare: "Ton reçu Square arrive par courriel.",
       pickupStep: "Dernière étape", pickupTitle: "Dernière étape : réserve ton heure de ramassage", pickupWhere: "Récupère ta commande au UCU, Terminus. Donne simplement le nom de ta commande.",
@@ -374,6 +380,58 @@
     });
   }
 
+  const DON_AMOUNTS = [1000, 2500, 5000, 10000];
+  const donateHTML = (page = false) => `
+      <section class="donate ${page ? "donate-page" : ""}" id="donate">
+        <div class="wrap donate-inner">
+          <div class="donate-copy">
+            ${page ? `<h1>${t("donTitle")}</h1>` : `<h2>${t("donTitle")}</h2>`}
+            <p>${t("donText")}</p>
+          </div>
+          <form class="donate-form" novalidate>
+            <p class="option-label">${t("donPick")}</p>
+            <div class="don-amounts">
+              ${DON_AMOUNTS.map((a, i) => `<button type="button" class="don-amt ${i === 1 ? "is-active" : ""}" data-amt="${a}">${money(a).replace(/[.,]00(?=\D|$)/, "")}</button>`).join("")}
+            </div>
+            <label class="don-other"><span>${t("donOther")}</span>
+              <span class="don-input"><span aria-hidden="true">$</span><input name="other" inputmode="decimal" autocomplete="off" placeholder="20"></span>
+            </label>
+            <p class="size-error don-error" hidden>${t("donMin")}</p>
+            <button type="submit" class="btn btn-light btn-block don-btn"></button>
+          </form>
+        </div>
+      </section>`;
+
+  function bindDonate(root) {
+    const form = $(".donate-form", root);
+    if (!form) return;
+    let amount = DON_AMOUNTS[1];
+    const btn = $(".don-btn", form), other = form.elements.other, err = $(".don-error", form);
+    const show = () => { btn.textContent = t("donBtn").replace("{amt}", money(amount).replace(/[.,]00(?=\D|$)/, "")); };
+    $$(".don-amt", form).forEach((b) => b.addEventListener("click", () => {
+      amount = +b.dataset.amt; other.value = ""; err.hidden = true;
+      $$(".don-amt", form).forEach((x) => x.classList.toggle("is-active", x === b)); show();
+    }));
+    other.addEventListener("input", () => {
+      other.value = other.value.replace(/[^\d.,]/g, "").slice(0, 7);
+      const v = Math.round(parseFloat(other.value.replace(",", ".")) * 100);
+      $$(".don-amt", form).forEach((x) => x.classList.remove("is-active"));
+      if (v >= 200) { amount = Math.min(v, 500000); err.hidden = true; show(); }
+    });
+    form.addEventListener("submit", (e) => {
+      e.preventDefault();
+      if (other.value) {
+        const v = Math.round(parseFloat(other.value.replace(",", ".")) * 100);
+        if (!(v >= 200)) { err.hidden = false; other.focus(); return; }
+        amount = Math.min(v, 500000);
+      }
+      addDonation(amount);
+      toast(t("donAdded"));
+      openDrawer();
+    });
+    show();
+  }
+
   function renderHome() {
     const cats = ["all", "hoodies", "quarterzips", "totes"];
     const items = PRODUCTS.filter((p) => filter === "all" || p.category === filter);
@@ -409,6 +467,8 @@
 
       ${seenHTML(SEEN, t("seenTitle"), t("seenText"), "seen-home")}
 
+      ${MODE === "checkout" ? donateHTML() : ""}
+
       <section class="request" id="request">
         <details class="wrap request-box">
           <summary class="request-bar">
@@ -430,6 +490,7 @@
 `;
 
     bindRequestForms($("#request"));
+    bindDonate($("#view"));
     bindSeen(SEEN);
     $$("[data-filter]").forEach((b) =>
       b.addEventListener("click", () => {
@@ -621,6 +682,18 @@
       </section>`;
   }
 
+  const DON = "donation";
+  const isDon = (l) => l.id === DON;
+  const lineUnit = (l) => (isDon(l) ? l.amount || l.price || 0 : l.price ?? byId(l.id)?.price ?? 0);
+  const lineThumb = (l) => (isDon(l) ? `<span class="don-thumb" aria-hidden="true"><img src="${asset("favicon.svg")}" alt=""></span>` : `<img src="${sm(byId(l.id).images[0])}" alt="">`);
+  const lineName = (l) => (isDon(l) ? t("donName") : groupOf(byId(l.id)).name[lang]);
+  const lineSub = (l, withQty) => (isDon(l) ? t("donSub")
+    : `${byId(l.id).color[lang]}${l.size && l.size !== "one" ? `, ${l.size}` : ""}${withQty && (withQty === "always" || l.qty > 1) ? `, ${t("qty")} ${l.qty}` : ""}`);
+  const validLine = (l) => (isDon(l) ? Number.isInteger(l.amount) && l.amount >= 200 : !!byId(l.id));
+  const sumLine = (l, withQty = "always") => `<li class="sum-line">${lineThumb(l)}
+      <div><p class="sum-name">${esc(lineName(l))}</p><p class="muted">${esc(lineSub(l, withQty))}</p></div>
+      <p class="sum-price">${money(lineUnit(l) * l.qty)}</p></li>`;
+
   const lineSummary = (l) => {
     const p = byId(l.id); if (!p) return "";
     return `<li class="sum-line">
@@ -634,7 +707,8 @@
     const last = sstore.get("uomsa_last_order") || {};
     // paid on the site: full order; paid through a Square link: the item they clicked
     const items = last.items?.length ? last.items : (last.id && byId(last.id) ? [{ id: last.id, qty: 1, price: byId(last.id).price }] : []);
-    const total = last.total ?? items.reduce((n, l) => n + (l.price ?? byId(l.id).price) * l.qty, 0);
+    const total = last.total ?? items.reduce((n, l) => n + lineUnit(l) * l.qty, 0);
+    const onlyDon = items.length && items.every(isDon);
     const first = (last.buyer?.name || "").split(/\s+/)[0];
     const receipt = last.receiptNumber
       ? t("receiptSent").replace("{n}", esc(last.receiptNumber)).replace("{email}", `<strong>${esc(last.buyer?.email || "")}</strong>`)
@@ -645,28 +719,23 @@
         <header class="ty-head">
           <svg class="ty-check" viewBox="0 0 48 48" aria-hidden="true"><circle cx="24" cy="24" r="23" fill="none" stroke="currentColor" stroke-width="2"/><path d="M14 24.5l7 7 13-14" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg>
           <h1>${first ? t("thanksName").replace("{name}", esc(first)) : t("thanksPlain")}</h1>
-          <p class="ty-sub">${t("confirmedLine")} ${receipt}${last.receiptUrl ? ` <a class="text-link" href="${esc(last.receiptUrl)}" target="_blank" rel="noopener">${t("viewReceipt")}</a>` : ""}</p>
+          <p class="ty-sub">${onlyDon ? t("donThanksText") : t("confirmedLine")} ${receipt}${last.receiptUrl ? ` <a class="text-link" href="${esc(last.receiptUrl)}" target="_blank" rel="noopener">${t("viewReceipt")}</a>` : ""}</p>
         </header>
 
         <div class="ty-grid">
-          <div class="ty-pickup">
+          ${onlyDon ? "" : `<div class="ty-pickup">
             <h2>${t("pickupTitle")}</h2>
             <p>${t("pickupWhere")}</p>
             <a class="btn btn-dark ty-cta" href="${CONFIG.pickupUrl}" target="_blank" rel="noopener">${t("schedulePickup")}</a>
             <p class="ty-small">${t("pickupTime")}</p>
-          </div>
+          </div>`}
 
           ${items.length ? `
           <aside class="ty-order">
             <h2>${t("orderItems")}</h2>
-            <ul>${items.map((l) => {
-              const p = byId(l.id); if (!p) return "";
-              return `<li class="sum-line"><img src="${sm(p.images[0])}" alt="">
-                <div><p class="sum-name">${esc(groupOf(p).name[lang])}</p><p class="muted">${esc(p.color[lang])}${l.size && l.size !== "one" ? `, ${l.size}` : ""}${l.qty > 1 ? `, ${t("qty")} ${l.qty}` : ""}</p></div>
-                <p class="sum-price">${money((l.price ?? p.price) * l.qty)}</p></li>`;
-            }).join("")}</ul>
+            <ul>${items.filter(validLine).map((l) => sumLine(l, "multi")).join("")}</ul>
             <div class="subtotal"><span>${t("total")}</span><span>${money(total)}</span></div>
-            <p class="muted small">${t("taxNote")}</p>
+            ${onlyDon ? "" : `<p class="muted small">${t("taxNote")}</p>`}
           </aside>` : ""}
         </div>
 
@@ -752,6 +821,10 @@
     if (params.has("merci") || h === "#/thanks") {
       if (params.has("merci")) { sstore.set("uomsa_order_params", Object.fromEntries(params)); history.replaceState(null, "", location.pathname + "#/thanks"); }
       renderThanks(params);
+    } else if (h === "#/donate") {
+      if (MODE !== "checkout") { location.hash = "#/"; return; }
+      $("#view").innerHTML = donateHTML(true);
+      bindDonate($("#view"));
     } else if (h === "#/checkout") {
       if (MODE !== "checkout" || !cart.length) { location.hash = "#/"; return; }
       renderCheckout();
@@ -772,8 +845,14 @@
   /* ---------------- no cart (Square payment links) ---------------- */
   const saveCart = () => { store.set("uomsa_cart", cart); renderCart(); };
   const cartCount = () => cart.reduce((n, l) => n + l.qty, 0);
-  const cartTotal = () => cart.reduce((n, l) => n + (byId(l.id)?.price || 0) * l.qty, 0);
-  const maxFor = (l) => Math.min(10, stockOf(byId(l.id), l.size === "one" ? null : l.size) || 0);
+  const cartTotal = () => cart.reduce((n, l) => n + lineUnit(l) * l.qty, 0);
+  const maxFor = (l) => (isDon(l) ? 1 : Math.min(10, stockOf(byId(l.id), l.size === "one" ? null : l.size) || 0));
+
+  function addDonation(amount) {
+    const d = cart.find(isDon);
+    if (d) d.amount = amount; else cart.push({ id: DON, size: "one", qty: 1, amount });
+    saveCart();
+  }
 
   function addToCart(id, size, quiet = false) {
     const p = byId(id);
@@ -791,7 +870,7 @@
     const btn = $("#cartButton");
     if (!btn) return;
     btn.hidden = MODE !== "checkout";
-    cart = cart.filter((l) => byId(l.id));
+    cart = cart.filter(validLine);
     $("#cartCount").textContent = cartCount();
     btn.setAttribute("aria-label", `${t("cart")} ${cartCount()}`);
     const body = $("#drawerBody"), foot = $("#drawerFoot");
@@ -802,6 +881,15 @@
       foot.innerHTML = "";
     } else {
       body.innerHTML = cart.map((l, i) => {
+        if (isDon(l)) return `<div class="line">
+          ${lineThumb(l)}
+          <div class="line-info">
+            <p class="line-title">${esc(t("donName"))}</p>
+            <p class="muted">${esc(t("donSub"))}</p>
+            <div class="line-row"><button type="button" class="text-button small" data-rm="${i}">${t("removeL")}</button></div>
+          </div>
+          <p class="line-price">${money(l.amount)}</p>
+        </div>`;
         const p = byId(l.id);
         return `<div class="line">
           <a href="#/product/${p.id}" data-close><img src="${sm(p.images[0])}" alt=""></a>
@@ -891,9 +979,7 @@
         </div>
         <aside class="summary">
           <h2>${t("orderItems")}</h2>
-          <ul>${cart.map((l) => { const p = byId(l.id); return `<li class="sum-line"><img src="${sm(p.images[0])}" alt="">
-            <div><p class="sum-name">${esc(groupOf(p).name[lang])}</p><p class="muted">${esc(p.color[lang])}${l.size !== "one" ? `, ${l.size}` : ""}, ${t("qty")} ${l.qty}</p></div>
-            <p class="sum-price">${money(p.price * l.qty)}</p></li>`; }).join("")}</ul>
+          <ul>${cart.map((l) => sumLine(l, isDon(l) ? false : "always")).join("")}</ul>
           <div class="subtotal"><span>${t("total")}</span><span>${money(total)}</span></div>
           <p class="muted small">${t("taxNote")}</p>
         </aside>
@@ -955,7 +1041,7 @@
           verificationToken = v?.token;
         } catch { /* verification not required */ }
         const res = await fetch("/api/pay", { method: "POST", headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({ items: cart.map(({ id, size, qty }) => ({ id, size, qty })), sourceId: r.token, verificationToken, buyer: b, idempotencyKey: key }) });
+          body: JSON.stringify({ items: cart.map(({ id, size, qty, amount }) => (id === DON ? { id, amount } : { id, size, qty })), sourceId: r.token, verificationToken, buyer: b, idempotencyKey: key }) });
         const out = await res.json().catch(() => ({}));
         if (out.ok) {
           sstore.set("uomsa_last_order", { ...out, buyer: { name: b.name, email: b.email }, at: Date.now() });
