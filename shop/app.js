@@ -739,6 +739,7 @@
     const h = location.hash || "#/";
     const params = new URLSearchParams(location.search);
     cleanup(); cleanup = () => {};
+    if (typeof closeDrawer === "function") closeDrawer();
     if (params.has("merci") || h === "#/thanks") {
       if (params.has("merci")) { sstore.set("uomsa_order_params", Object.fromEntries(params)); history.replaceState(null, "", location.pathname + "#/thanks"); }
       renderThanks(params);
@@ -899,15 +900,15 @@
     try {
       await loadSquareSdk();
       sqPayments = sqPayments || window.Square.payments(SQ.appId, SQ.locationId);
-      card = await sqPayments.card({
-        style: {
-          input: { fontFamily: "Roboto, Arial, sans-serif", fontSize: "16px", color: "#141414" },
+      const cardStyle = {
+          input: { fontSize: "16px", color: "#141414" },
           "input::placeholder": { color: "#a9a69f" },
           ".input-container": { borderColor: "#e4e0d8", borderRadius: "0px" },
           ".input-container.is-focus": { borderColor: "#1d3a2a" },
           ".input-container.is-error": { borderColor: "#8a3b2e" },
-        },
-      });
+      };
+      try { card = await sqPayments.card({ style: cardStyle }); }
+      catch (e) { console.warn("card style", e); card = await sqPayments.card(); }
       await card.attach("#cardContainer");
       payBtn.disabled = false;
     } catch (e) { console.error(e); showErr(t("errLoad")); return; }
