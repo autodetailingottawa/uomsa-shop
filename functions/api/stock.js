@@ -11,7 +11,8 @@ export async function onRequestGet({ env, request }) {
     if (new URL(request.url).searchParams.has("debug"))
       return json({ items: Object.entries(byVar).map(([vid, v]) => ({ vid, ...v, qty: qty[vid] ?? null })) }, 200, "no-store");
     const stock = {};
-    for (const [vid, { id, size }] of Object.entries(byVar)) {
+    for (const [vid, { id, size, tracked }] of Object.entries(byVar)) {
+      if (!tracked) continue; // Square doesn't count it: the site keeps its own number
       stock[id] = stock[id] || {};
       stock[id][size] = (stock[id][size] || 0) + (qty[vid] || 0);
     }
