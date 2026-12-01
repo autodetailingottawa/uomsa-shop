@@ -1,13 +1,15 @@
 /** GET /api/stock → { live: true, stock: { "hoodie-green": { M: 3, L: 7 }, tote: { one: 43 } } } */
 import { json, loadCatalog, loadCounts } from "../../lib/square.js";
 
-export async function onRequestGet({ env }) {
+export async function onRequestGet({ env, request }) {
   if (!env.SQUARE_ACCESS_TOKEN) return json({ live: false, reason: "no_token" });
   try {
     const { byVar } = await loadCatalog(env);
     const ids = Object.keys(byVar);
     if (!ids.length) return json({ live: false, reason: "no_matching_items" });
     const qty = await loadCounts(env, ids, env.SQUARE_LOCATION_ID);
+    if (new URL(request.url).searchParams.has("debug"))
+      return json({ items: Object.entries(byVar).map(([vid, v]) => ({ vid, ...v, qty: qty[vid] ?? null })) }, 200, "no-store");
     const stock = {};
     for (const [vid, { id, size }] of Object.entries(byVar)) {
       stock[id] = stock[id] || {};
