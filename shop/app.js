@@ -321,12 +321,21 @@
         }
         btn.disabled = true; btn.textContent = t("reqSending");
         try {
-          const preview = !CONFIG.waitlistUrl;
+          const G = CONFIG.reserveForm;
+          const preview = !G?.action;
           if (!preview) {
             if (data.website) throw new Error("bot");
-            const sheetItems = data.items.map((it) => { const p = byId(it.id); return { product: `${groupOf(p).name.en}, ${p.color.en}`, size: it.size || "-", qty: it.qty }; });
-            // Google Apps Script: "no-cors" sends the row; the browser just can't read the reply
-            await fetch(CONFIG.waitlistUrl, { method: "POST", mode: "no-cors", headers: { "Content-Type": "text/plain;charset=utf-8" }, body: JSON.stringify({ name: data.name, phone: phoneFormat(data.phone), items: sheetItems, lang }) });
+            // one Google Form response per item: same form and same sheet as the Instagram link
+            for (const it of data.items) {
+              const body = new URLSearchParams();
+              body.set(G.entries.name, data.name);
+              body.set(G.entries.phone, phoneFormat(data.phone));
+              body.set(G.entries.item, G.items[it.id]);
+              body.set(G.entries.size, it.size || G.oneSize);
+              body.set(G.entries.qty, String(it.qty));
+              body.set(G.entries.notes, lang === "fr" ? "Site web (FR)" : "Website (EN)");
+              await fetch(G.action, { method: "POST", mode: "no-cors", body });
+            }
           }
           lastRequest = { ...data, preview };
           sstore.set("uomsa_last_request", lastRequest);

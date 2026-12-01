@@ -7,6 +7,20 @@
 const CONFIG = {
   // "Reserve your size" form: paste the Google Apps Script /exec URL here (see README). Empty = preview mode.
   waitlistUrl: "",
+  // "Reserve your size": Google Form (marketing@uomsa.ca). Answers: Forms > Responses, and the "UOMSA Merch: reservations" sheet
+  reserveForm: {
+    link: "https://forms.gle/3t9vqqqEaZeDKQnW6",
+    action: "https://docs.google.com/forms/d/e/1FAIpQLSfhglqkaylawRy5rUOfO63YP-oyvI6b54q3bZdo2CpHyF66Fg/formResponse",
+    entries: { name: "entry.1418127891", phone: "entry.1675404373", item: "entry.511147733", size: "entry.637345663", qty: "entry.483156734", notes: "entry.1776079537" },
+    items: {
+      "hoodie-green": "Light upon Light Hoodie, Forest green / Vert forêt",
+      "hoodie-beige": "Light upon Light Hoodie, Sand / Sable",
+      "qz-green": "Crest Quarter-Zip, Forest green / Vert forêt",
+      "qz-black": "Crest Quarter-Zip, Black / Noir",
+      "tote": "Light upon Light Tote",
+    },
+    oneSize: "One size (tote) / Taille unique",
+  },
   // Live stock from Square (Cloudflare function /api/stock). If unavailable, the "stock" numbers below are used.
   stockEndpoint: "/api/stock",
   pickupUrl: "https://calendly.com/uomsa-marketing/30min", // pickup booking page shown after payment
@@ -26,7 +40,7 @@ const PRODUCTS = [
     id: "hoodie-green",
     link: "https://square.link/u/RHpXLcy2",
     hover: "img/people-green-front.webp",
-    stock: { M: 1, L: 1, XL: 1, XXL: 1 },
+    stock: { M: 14, L: 9, XL: 8, XXL: 1 },
     group: "hoodie",
     category: "hoodies",
     price: 4499,
@@ -45,7 +59,7 @@ const PRODUCTS = [
     id: "hoodie-beige",
     link: "https://square.link/u/rvlPgOax",
     hover: "img/people-beige-back.webp",
-    stock: { M: 1, L: 1, XL: 1, XXXL: 1 },
+    stock: { M: 1, L: 9, XL: 4, XXXL: 1 },
     group: "hoodie",
     category: "hoodies",
     price: 4499,
@@ -66,7 +80,7 @@ const PRODUCTS = [
     id: "qz-green",
     link: "https://square.link/u/ED3hIA1G",
     hover: "img/people-qz-green.webp",
-    stock: { M: 0, L: 1, XL: 1, XXL: 1 },
+    stock: { M: 0, L: 7, XL: 3, XXL: 1 },
     group: "quarterzip",
     category: "quarterzips",
     price: 3999,
@@ -83,7 +97,7 @@ const PRODUCTS = [
     id: "qz-black",
     link: "https://square.link/u/lICYF41B",
     hover: "img/people-qz-black.webp",
-    stock: { M: 1, L: 1, XL: 1, XXL: 1 },
+    stock: { M: 2, L: 13, XL: 7, XXL: 1 },
     group: "quarterzip",
     category: "quarterzips",
     price: 3999,
