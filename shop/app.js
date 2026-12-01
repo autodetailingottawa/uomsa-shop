@@ -85,7 +85,7 @@
     fr: {
       announce: "Le tote bag est maintenant à 14,99 $. Ramassage sur le campus.",
       shop: "Boutique", navShop: "Toute la merch", navBack: "uomsa.ca", bag: "Panier",
-      heroTitle: "Lumière sur lumière",
+      heroTitle: "Light upon light",
       heroText: "La collection UOMSA. Hoodies, quarter-zips et tote bags en vert, sable et noir, pensés pour le campus.",
       heroCta: "Voir la collection",
       all: "Tout", hoodies: "Hoodies", quarterzips: "Quarter-zips", totes: "Tote bags",
