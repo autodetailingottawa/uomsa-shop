@@ -189,6 +189,33 @@
   };
   let lastOrder = null, lastRequest = null;
   const asset = (path) => BASE + path;
+
+  /* ---------- clean addresses: /hoodie-green, /reserve, /checkout ... (old /shop/#/ links still work) ---------- */
+  const SLUG = { "hoodie-green": "hoodie-green", "hoodie-beige": "hoodie-beige", "qz-green": "quarter-zip-green", "qz-black": "quarter-zip-black", tote: "tote" };
+  const ALIAS = { hoodie: "hoodie-green", "quarter-zip": "qz-green", "hoodie-sand": "hoodie-beige" };
+  const idOfSlug = (sl) => Object.keys(SLUG).find((id) => SLUG[id] === sl) || ALIAS[sl] || (SLUG[sl] ? sl : null);
+  const PAGES = ["reserve", "reserved", "donate", "checkout", "thanks"];
+  function toPath(h) {
+    const parts = String(h || "").replace(/^#?\/?/, "").split("/").filter(Boolean);
+    if (!parts.length) return "/";
+    if (parts[0] === "product") return "/" + (SLUG[parts[1]] || parts[1]);
+    if (parts[0] === "reserve" && parts[1]) return "/reserve/" + (SLUG[parts[1]] || parts[1]);
+    return "/" + parts.join("/");
+  }
+  function curRoute() {
+    if (location.hash.startsWith("#/")) return location.hash; // old link, cleaned on load
+    const parts = location.pathname.replace(/^\/shop(\/|$)/, "/").split("/").filter(Boolean);
+    if (!parts.length) return location.hash === "#shop" ? "#shop" : "#/";
+    if (parts[0] === "reserve") return parts[1] ? "#/reserve/" + (idOfSlug(parts[1]) || parts[1]) : "#/reserve";
+    if (PAGES.includes(parts[0])) return "#/" + parts[0];
+    const id = idOfSlug(parts[0]);
+    return id ? "#/product/" + id : "#/";
+  }
+  function nav(h, replace = false) {
+    const p = h.startsWith("/") ? h : toPath(h);
+    history[replace ? "replaceState" : "pushState"](null, "", p);
+    route();
+  }
   const sm = (path) => asset(/\/people-/.test(path) ? path.replace(/\.webp$/, "-sm.webp") : path);
   const isMockup = (path) => /\/(hoodie|qz|tote)-/.test(path);
   const imgSrcset = (src) => /\/people-/.test(src) ? `srcset="${sm(src)} 640w, ${asset(src)} 1400w" sizes="(max-width: 960px) 100vw, 55vw"` : "";
@@ -232,7 +259,7 @@
     const sibs = siblings(p);
     const out = totalStock(p) === 0;
     return `
-      <a class="card ${out ? "is-out" : ""}" href="#/product/${p.id}" data-cat="${p.category}">
+      <a class="card ${out ? "is-out" : ""}" href="${toPath("#/product/" + p.id)}" data-cat="${p.category}">
         <div class="card-media">
           <img src="${sm(p.images[0])}" alt="${esc(g.name[lang])}, ${esc(p.color[lang])}" loading="lazy" width="640" height="800">
           <img class="card-alt" src="${sm(p.hover || p.images[1])}" alt="" loading="lazy" width="640" height="800">
@@ -349,7 +376,7 @@
           }
           lastRequest = { ...data, preview };
           sstore.set("uomsa_last_request", lastRequest);
-          location.hash = "#/reserved";
+          nav("#/reserved");
         } catch (err) {
           console.error(err);
           btn.disabled = false; btn.textContent = t("reqSubmit");
@@ -545,7 +572,7 @@
             <div class="option">
               <p class="option-label">${t("colour")} <span>${esc(p.color[lang])}</span></p>
               <div class="swatches">
-                ${sibs.map((s) => `<a href="#/product/${s.id}" class="swatch ${s.id === p.id ? "is-active" : ""}" style="--sw:${s.swatch}" aria-label="${esc(s.color[lang])}" title="${esc(s.color[lang])}"></a>`).join("")}
+                ${sibs.map((s) => `<a href="${toPath("#/product/" + s.id)}" class="swatch ${s.id === p.id ? "is-active" : ""}" style="--sw:${s.swatch}" aria-label="${esc(s.color[lang])}" title="${esc(s.color[lang])}"></a>`).join("")}
               </div>
             </div>` : ""}
 
@@ -658,7 +685,7 @@
       const add = () => { if (!need() && addToCart(p.id, size)) openDrawer(); };
       $("#addBtn").addEventListener("click", add);
       if (barBtn) barBtn.addEventListener("click", add);
-      $("#buyNowBtn").addEventListener("click", () => { if (!need() && addToCart(p.id, size, true)) location.hash = "#/checkout"; });
+      $("#buyNowBtn").addEventListener("click", () => { if (!need() && addToCart(p.id, size, true)) nav("#/checkout"); });
     }
 
     // sticky bar on phones once the main buttons scroll out of view
@@ -682,7 +709,7 @@
         ${text ? `<p>${text}</p>` : ""}
         <div class="message-actions">
           ${extra}
-          <a class="btn ${extra ? "btn-outline" : "btn-dark"}" href="#/">${t("backToShop")}</a>
+          <a class="btn ${extra ? "btn-outline" : "btn-dark"}" href="/">${t("backToShop")}</a>
         </div>
       </section>`;
   }
@@ -758,7 +785,7 @@
           <div class="ty-wear-photos">${photos.map((src) => `<img src="${sm(src)}" alt="" loading="lazy">`).join("")}</div>
         </div>
 
-        <p class="ty-back"><a class="text-link" href="#/">${t("keepShoppingBtn")}</a></p>
+        <p class="ty-back"><a class="text-link" href="/">${t("keepShoppingBtn")}</a></p>
       </section>`;
   }
 
@@ -773,7 +800,7 @@
           <p class="thanks-intro">${t("reservedIntro").replace("{phone}", phoneFormat(r.phone))}</p>
           <dl class="contact-sum"><dt>${t("reservedFor")}</dt><dd>${esc(r.name)}</dd><dt>${t("reservedPhone")}</dt><dd>${phoneFormat(r.phone)}</dd></dl>
           <p class="thanks-intro">${t("reservedNext")}</p>
-          <a class="btn btn-dark" href="#/">${t("keepShoppingBtn")}</a>
+          <a class="btn btn-dark" href="/">${t("keepShoppingBtn")}</a>
         </div>
         <aside class="summary">
           <h2>${t("orderItems")}</h2>
@@ -782,7 +809,7 @@
       </section>`;
   }
 
-  // Standalone page to share on Instagram: uomsa.ca/shop#/reserve  (or #/reserve/hoodie-beige)
+  // Standalone page to share on Instagram: /reserve  (or /reserve/hoodie-beige)
   function renderReservePage(preset) {
     const id = byId(preset) ? preset : "hoodie-beige";
     $("#view").innerHTML = `
@@ -792,7 +819,7 @@
           <h1>${t("reqTitle")}</h1>
           <p class="reserve-text">${t("reqText")}</p>
           ${requestFormHTML(id)}
-          <a class="reserve-back" href="#/">${t("keepShoppingBtn")}</a>
+          <a class="reserve-back" href="/">${t("keepShoppingBtn")}</a>
         </div>
       </section>`;
     bindRequestForms($(".reserve-page"));
@@ -819,19 +846,19 @@
   /* ---------------- router ---------------- */
   let cleanup = () => {};
   function route(keepScroll = false) {
-    const h = location.hash || "#/";
+    const h = curRoute();
     const params = new URLSearchParams(location.search);
     cleanup(); cleanup = () => {};
     if (typeof closeDrawer === "function") closeDrawer();
     if (params.has("merci") || h === "#/thanks") {
-      if (params.has("merci")) { sstore.set("uomsa_order_params", Object.fromEntries(params)); history.replaceState(null, "", location.pathname + "#/thanks"); }
+      if (params.has("merci")) { sstore.set("uomsa_order_params", Object.fromEntries(params)); history.replaceState(null, "", "/thanks"); }
       renderThanks(params);
     } else if (h === "#/donate") {
-      if (MODE !== "checkout") { location.hash = "#/"; return; }
+      if (MODE !== "checkout") { nav("#/"); return; }
       $("#view").innerHTML = donateHTML(true);
       bindDonate($("#view"));
     } else if (h === "#/checkout") {
-      if (MODE !== "checkout" || !cart.length) { location.hash = "#/"; return; }
+      if (MODE !== "checkout" || !cart.length) { nav("#/"); return; }
       renderCheckout();
       setTimeout(maybeCrossSell, 350);
     } else if (h === "#/reserved") {
@@ -883,7 +910,7 @@
     $("#drawerTitle").textContent = t("yourCart");
     $("#drawerClose").textContent = t("close");
     if (!cart.length) {
-      body.innerHTML = `<div class="empty"><p>${t("emptyCart")}</p><a href="#/" class="btn btn-outline" data-close>${t("keepShopping")}</a></div>`;
+      body.innerHTML = `<div class="empty"><p>${t("emptyCart")}</p><a href="/" class="btn btn-outline" data-close>${t("keepShopping")}</a></div>`;
       foot.innerHTML = "";
     } else {
       body.innerHTML = cart.map((l, i) => {
@@ -898,7 +925,7 @@
         </div>`;
         const p = byId(l.id);
         return `<div class="line">
-          <a href="#/product/${p.id}" data-close><img src="${sm(p.images[0])}" alt=""></a>
+          <a href="${toPath("#/product/" + p.id)}" data-close><img src="${sm(p.images[0])}" alt=""></a>
           <div class="line-info">
             <p class="line-title">${esc(groupOf(p).name[lang])}</p>
             <p class="muted">${esc(p.color[lang])}${l.size !== "one" ? `, ${l.size}` : ""}</p>
@@ -916,7 +943,7 @@
       foot.innerHTML = `
         <div class="subtotal"><span>${t("subtotalL")}</span><span>${money(cartTotal())}</span></div>
         <p class="muted small">${t("taxNote")}</p>
-        <a class="btn btn-dark btn-block" href="#/checkout" data-close>${t("checkoutBtn")}</a>`;
+        <a class="btn btn-dark btn-block" href="/checkout" data-close>${t("checkoutBtn")}</a>`;
     }
     $$("[data-inc]", body).forEach((b) => b.addEventListener("click", () => { const l = cart[+b.dataset.inc]; if (l.qty < maxFor(l)) { l.qty++; saveCart(); } }));
     $$("[data-dec]", body).forEach((b) => b.addEventListener("click", () => { const l = cart[+b.dataset.dec]; if (--l.qty < 1) cart.splice(+b.dataset.dec, 1); saveCart(); }));
@@ -964,7 +991,7 @@
     $("#view").innerHTML = `
       <section class="wrap checkout">
         <div class="co-main">
-          <a class="text-link back-link" href="#/">← ${t("back")}</a>
+          <a class="text-link back-link" href="/">← ${t("back")}</a>
           <h1>${t("coTitle")}</h1>
           <form id="coForm" novalidate>
             <h2>${t("coContact")}</h2>
@@ -1052,7 +1079,7 @@
         if (out.ok) {
           sstore.set("uomsa_last_order", { ...out, buyer: { name: b.name, email: b.email }, at: Date.now() });
           cart = []; saveCart();
-          location.hash = "#/thanks";
+          nav("#/thanks");
           return;
         }
         if (out.error === "out_of_stock") {
@@ -1151,7 +1178,7 @@
         if (!live || !Object.keys(live).length) continue;
         p.stock = Object.fromEntries(Object.entries(live).sort((a, b) => SIZE_ORDER.indexOf(a[0]) - SIZE_ORDER.indexOf(b[0])));
       }
-      const h = location.hash || "#/";
+      const h = curRoute();
       if ((h === "#/" || h.startsWith("#/product") || h === "#shop" || (h === "#/checkout" && changed)) && $("#lightbox").hidden) route(true);
       renderCart();
     } catch { /* keep backup numbers */ }
@@ -1184,7 +1211,23 @@
     route(true);
     renderCart();
   });
-  window.addEventListener("hashchange", () => route());
+  window.addEventListener("popstate", () => route());
+  window.addEventListener("hashchange", () => { if (location.hash.startsWith("#/")) nav(location.hash, true); });
+  // internal links open without reloading the page
+  document.addEventListener("click", (e) => {
+    const a = e.target.closest("a[href]");
+    if (!a || e.defaultPrevented || e.button || e.metaKey || e.ctrlKey || e.shiftKey || a.target === "_blank") return;
+    const url = new URL(a.href, location.href);
+    if (url.origin !== location.origin || /^\/(api|shop\/img|\.well-known)/.test(url.pathname) || url.hash === "#shop") return;
+    e.preventDefault();
+    if (url.pathname + url.search !== location.pathname + location.search) nav(url.pathname + url.search);
+    else route();
+  });
+  // old links (/shop/#/product/hoodie-beige) and /shop/ become clean addresses
+  if (location.hash.startsWith("#/") || /^\/shop(\/|$)/.test(location.pathname)) {
+    const h = location.hash.startsWith("#/") ? location.hash : curRoute();
+    history.replaceState(null, "", toPath(h) + (new URLSearchParams(location.search).has("merci") ? location.search : ""));
+  }
   if ("scrollRestoration" in history) history.scrollRestoration = "manual";
   $(".lb-close").addEventListener("click", closeLb);
   $(".lb-prev").addEventListener("click", () => stepLb(-1));

@@ -1,1 +1,16 @@
-/  /shop/  302
+# Clean addresses: every page of the shop is served by /shop/ (the app reads the address itself)
+/                    /shop/  200
+/hoodie              /shop/  200
+/hoodie-green        /shop/  200
+/hoodie-beige        /shop/  200
+/hoodie-sand         /shop/  200
+/quarter-zip         /shop/  200
+/quarter-zip-green   /shop/  200
+/quarter-zip-black   /shop/  200
+/tote                /shop/  200
+/reserve             /shop/  200
+/reserve/*           /shop/  200
+/reserved            /shop/  200
+/donate              /shop/  200
+/checkout            /shop/  200
+/thanks              /shop/  200
